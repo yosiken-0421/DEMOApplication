@@ -614,13 +614,25 @@ const PERMS=[
  {key:'offR', name:'夢の宝箱',         desc:lv=>`放置中のコイン ${50+lv*10}%`,         cost:lv=>25+lv*25, max:5},
  {key:'tap',  name:'リーダーの心得',   desc:lv=>`タップのダメージ +${lv*50}%`,          cost:lv=>8+lv*8,   max:40},
  {key:'boss', name:'砂時計のお守り',   desc:lv=>`ボス戦の時間 ${BOSS_TIME+lv*3}秒`,      cost:lv=>20+lv*20, max:5},
+ {key:'spd',  name:'はやてのブーツ',   desc:lv=>`仲間の攻撃速度 +${lv*5}%`,             cost:lv=>15+lv*15, max:20},
+ {key:'crit', name:'ひらめきの星',     desc:lv=>`仲間の会心率 ${lv*2}%（会心はダメージ3倍）`, cost:lv=>15+lv*12, max:15},
+ {key:'tcrit',name:'会心のグローブ',   desc:lv=>`タップの会心率 ${6+lv}%`,               cost:lv=>8+lv*8,   max:14},
+ {key:'cd',   name:'時のしずく',       desc:lv=>`スキルの待ち時間 ${100-lv*4}%`,          cost:lv=>20+lv*20, max:10},
+];
+// きらきら石（あそぶタブで手に入る）の強化。おやすみしても消えない
+const SPERMS=[
+ {key:'wind', name:'風の羽かざり',     desc:lv=>`仲間の攻撃速度 +${lv*3}%`,             cost:lv=>10+lv*6,  max:20},
+ {key:'map',  name:'探検の地図',       desc:lv=>`探検でもらえるもの +${lv*10}%`,         cost:lv=>8+lv*5,   max:10},
+ {key:'lucky',name:'四つ葉のしおり',   desc:lv=>`ミニゲームのごほうび +${lv*10}%`,       cost:lv=>8+lv*5,   max:10},
+ {key:'hour', name:'チケットの砂時計', desc:lv=>`チケット回復 ${20-lv}分ごと`,     cost:lv=>12+lv*8,  max:10},
 ];
 const AWAKEN_COST=star=>15+star*15;  // 覚醒（★）1つにつき ×2
 
 /* =====================================================================
    セーブデータ
    ===================================================================== */
-const TIX_MAX=5, TIX_SEC=20*60, TIX_GEM=3;           // チケットは20分で1枚もどる（最大5枚）
+const TIX_MAX=5, TIX_GEM=3;  // チケットは最大5枚。回復の間隔は tixSec()
+function tixSec(){ return (20-((S&&S.sperm&&S.sperm.hour)||0))*60; }
 const BOND_MAX=30, BOND_COST=b=>5+b*3;               // きずな：きらきら石で強化
 function bondMult(i){ return 1+0.3*((S.bond&&S.bond[i])||0); }
 function goldBuffOn(){ return now()<S.buff.goldEnd; }
@@ -632,7 +644,7 @@ const EXP_PLANS=[ // 探検（何分・石・かけら・コインは放置の�
 const SAVE_KEY='sorairo_v1';
 function freshState(){
   return {v:1, gold:0, gems:0, feathers:0, feathersTotal:0, stage:1, maxStage:1, kills:0, farm:false,
-    lead:1, heroes:HEROES.map(()=>({lv:0,star:0})), perm:{dmg:0,gold:0,offH:0,offR:0,tap:0,boss:0},
+    lead:1, heroes:HEROES.map(()=>({lv:0,star:0})), perm:{dmg:0,gold:0,offH:0,offR:0,tap:0,boss:0,spd:0,crit:0,tcrit:0,cd:0}, sperm:{wind:0,map:0,lucky:0,hour:0},
     stats:{taps:0,kills:0,bossKills:0,gold:0,prestige:0,lvups:0,playSec:0},
     dex:{}, firstBoss:{}, ach:{},
     stones:0, bond:HEROES.map(()=>0), buff:{goldEnd:0}, play:{tix:TIX_MAX,tixAt:Date.now(),best:{whack:0,memory:0,star:0},n:0}, expd:[0,1,2].map(()=>({h:-1,p:0,end:0})),
@@ -671,8 +683,13 @@ function save(){
    計算
    ===================================================================== */
 function featherMult(){ return 1+0.1*S.feathers; }
-function heroDps(i){ const h=S.heroes[i]; if(!h.lv) return 0;
+function heroBase(i){ const h=S.heroes[i]; if(!h.lv) return 0;  // 1回あたりの強さ（攻撃速度・会心を除く）
   return HEROES[i].dps*h.lv*milestoneMult(h.lv)*Math.pow(2,h.star)*featherMult()*(1+S.perm.dmg*0.25)*bondMult(i); }
+function atkSpeed(){ return (1+S.perm.spd*0.05)*(1+S.sperm.wind*0.03); }
+function critRate(){ return S.perm.crit*0.02; }
+function tapCritRate(){ return 0.06+S.perm.tcrit*0.01; }
+function skillCd(sk){ return sk.cd*(1-S.perm.cd*0.04); }
+function heroDps(i){ return heroBase(i)*atkSpeed()*(1+2*critRate()); } // 毎秒の平均ダメージ
 function rageMult(){ return now()<S.skill.rageEnd?3:1; }
 function totalDps(){ let t=0; for(let i=0;i<HEROES.length;i++) t+=heroDps(i); return t*rageMult(); }
 function tapDmg(){ const base=S.lead*2+Math.floor(S.lead/25)*S.lead*2; return (base+totalDps()*0.04)*(1+S.perm.tap*0.5)*featherMult()*rageMult(); }
@@ -1168,6 +1185,9 @@ setInterval(()=>{ if(document.hidden) return; document.querySelectorAll('#party 
   const m=el.querySelector('.mover'), cur=curPos(m), nx=rnd(-18,18), ny=rnd(-4,4), d=nx-cur[0];
   faceDir(el,d<0?-1:1); setSt(el,'walk');
   moveMini(el,nx,ny,Math.max(350,Math.abs(d)*32+200),()=>{ setView(el,0); setSt(el,'idle'); el._busy=false; }); }); },700);
+let critFxAt=0;
+function critFx(i){ const t=performance.now(); if(t-critFxAt<350||!enemy) return; critFxAt=t; const c=enemyCenter();
+  floatText(c.x+rnd(-30,30), c.y-c.w*.25, '会心！','crit',HEROES[i].hair2); burst(c.x,c.y,10,['#FFE08A','#fff',HEROES[i].hair2],5,true); }
 function landShot(s){
   const H=HEROES[s.i];
   imps.push({type:s.type,x:s.tx,y:s.ty,t:0,life:s.type==='moon'?.5:.42,col:H.hair2,col2:H.hair,ang:rnd(-.5,.2)+(s.ux<0?Math.PI:0),ux:s.ux,uy:s.uy,sc:s.sc});
@@ -1336,7 +1356,7 @@ $('battle').addEventListener('pointerdown',e=>{
   Snd.init();
   if(!enemy || enemy.hp<=0) return;
   const r=$('battle').getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-  const crit=Math.random()<0.06; let d=tapDmg()*(crit?5:1);
+  const crit=Math.random()<tapCritRate(); let d=tapDmg()*(crit?5:1);
   S.stats.taps++; S.daily.p.tap++;
   const c=enemyCenter();
   slashAt(c.x+rnd(-c.w*.2,c.w*.2), c.y+rnd(-c.w*.2,c.w*.1)); hitEnemy();
@@ -1361,7 +1381,7 @@ $('skills').addEventListener('pointerdown',e=>{ e.stopPropagation(); });
 $('skills').addEventListener('click',e=>{
   const b=e.target.closest('.skill'); if(!b) return; const sk=SKILLS.find(s=>s.k===b.dataset.k); const t=now();
   if(t<S.skill[sk.k+'Ready']){ toast(`あと ${fmtTime((S.skill[sk.k+'Ready']-t)/1000)} で使えます`); return; }
-  S.skill[sk.k+'Ready']=t+sk.cd*1000; if(sk.dur) S.skill[sk.k+'End']=t+sk.dur*1000;
+  S.skill[sk.k+'Ready']=t+skillCd(sk)*1000; if(sk.dur) S.skill[sk.k+'End']=t+sk.dur*1000;
   Native.haptic('success'); Snd.milestone(); banner(sk.name+'！');
   if(sk.k==='bolt' && enemy){ const c=enemyCenter(); const d=totalDps()*60; burst(c.x,c.y,30,['#9FD3FF','#fff','#C9B2FF'],7,true); shake(); floatText(c.x,c.y-30,fmt(d)+'!','crit'); dealDamage(d); }
   save();
@@ -1370,7 +1390,7 @@ function updateSkills(){
   const t=now();
   for(const sk of SKILLS){ const cd=$('cd-'+sk.k); if(!cd) continue; const ready=S.skill[sk.k+'Ready'], end=S.skill[sk.k+'End']||0;
     const btn=cd.parentElement; const active=t<end; btn.classList.toggle('active',active);
-    const left=Math.max(0,ready-t); cd.style.height=(left>0? (left/(sk.cd*1000))*100:0)+'%';
+    const left=Math.max(0,ready-t); cd.style.height=(left>0? (left/(skillCd(sk)*1000))*100:0)+'%';
     $('cdt-'+sk.k).textContent= active? Math.ceil((end-t)/1000)+'s' : left>0? (left>60000? Math.ceil(left/60000)+'分': Math.ceil(left/1000)+'s') : ''; }
   const tags=[]; if(t<S.skill.rageEnd) tags.push('ダメージ×3'); if(t<S.skill.rainEnd) tags.push('コイン×3'); if(goldBuffOn()) tags.push('コイン×2 '+fmtTime((S.buff.goldEnd-t)/1000));
   const bt=$('boostTag'); bt.style.display=tags.length?'inline':'none'; bt.textContent=tags.join(' ');
@@ -1411,8 +1431,12 @@ function partyHTML(){
   return h;
 }
 function upHTML(){
-  return `<div class="note" style="margin:2px 4px 8px">${ICON.gem.replace('viewBox','width="14" height="14" style="vertical-align:-2px" viewBox')} 星のかけらで、おやすみしても消えない強化ができます。かけらはボス初撃破・図鑑登録・ミッションで手に入ります。</div>`+
-  PERMS.map(p=>`<div class="row"><div class="info"><div class="nm">${p.name} <small id="plv-${p.key}"></small></div><div class="sub" id="pd-${p.key}"></div></div><button class="buy lav" data-perm="${p.key}" id="pb-${p.key}"></button></div>`).join('');
+  return `<div class="note" style="margin:2px 4px 8px">${ICON.gem.replace('viewBox','width="14" height="14" style="vertical-align:-2px" viewBox')} ここの強化はおやすみしても消えません。星のかけらはボス初撃破・図鑑・ミッション、きらきら石は「あそぶ」で手に入ります。</div>`+
+  `<div class="card" style="display:flex;justify-content:space-around;text-align:center;padding:10px"><div><div class="note">攻撃速度</div><div class="big" id="upSpd"></div></div><div><div class="note">仲間の会心率</div><div class="big" id="upCrit"></div></div><div><div class="note">タップ会心</div><div class="big" id="upTc"></div></div></div>`+
+  `<div class="sec">${ICON.gem.replace('viewBox','width="14" height="14" style="vertical-align:-2px" viewBox')} 星のかけらの強化</div>`+
+  PERMS.map(p=>`<div class="row"><div class="info"><div class="nm">${p.name} <small id="plv-${p.key}"></small></div><div class="sub" id="pd-${p.key}"></div></div><button class="buy lav" data-perm="${p.key}" id="pb-${p.key}"></button></div>`).join('')+
+  `<div class="sec">${ic(STONE_IC,14)} きらきら石の強化 <span class="note" style="font-weight:700">（石は「あそぶ」で手に入ります）</span></div>`+
+  SPERMS.map(p=>`<div class="row"><div class="info"><div class="nm">${p.name} <small id="slv-${p.key}"></small></div><div class="sub" id="sd-${p.key}"></div></div><button class="buy mint" data-sperm="${p.key}" id="sb-${p.key}"></button></div>`).join('');
 }
 function dexHTML(){
   const heroesGot=S.heroes.filter(h=>h.lv>0).length, got=MONSTERS.filter((_,m)=>S.dex['m'+m]).length;
@@ -1476,6 +1500,9 @@ function refreshList(){
   } else if(tab==='up'){
     for(const p of PERMS){ const lv=S.perm[p.key], b=$('pb-'+p.key); if(!b) continue; $('plv-'+p.key).textContent=`Lv.${lv}`; $('pd-'+p.key).textContent=p.desc(lv)+(lv<p.max?` → ${p.desc(lv+1).replace(/^.*?(\+?\d+.*)$/,'$1')}`:'');
       if(lv>=p.max){ setH(b,'MAX'); b.classList.add('no'); } else { setH(b,`強化<small>${ICON.gem.replace('viewBox','width="11" height="11" style="vertical-align:-1px" viewBox')} ${p.cost(lv)}</small>`); b.classList.toggle('no',S.gems<p.cost(lv)); } }
+    for(const p of SPERMS){ const lv=S.sperm[p.key], b=$('sb-'+p.key); if(!b) continue; setT($('slv-'+p.key),`Lv.${lv}`); setT($('sd-'+p.key),p.desc(lv)+(lv<p.max?` → ${p.desc(lv+1).replace(/^.*?(\+?\d+.*)$/,'$1')}`:''));
+      if(lv>=p.max){ setH(b,'MAX'); setC(b,'buy no'); } else { setH(b,`強化<small>${ic(STONE_IC,11)} ${p.cost(lv)}</small>`); setC(b,'buy mint'+(S.stones>=p.cost(lv)?'':' no')); } }
+    setT($('upSpd'),`×${atkSpeed().toFixed(2)}`); setT($('upCrit'),`${Math.round(critRate()*100)}%`); setT($('upTc'),`${Math.round(tapCritRate()*100)}%`);
   } else if(tab==='play'){ refreshPlay();
   } else if(tab==='mission'){
     for(const d of DAILY){ const v=Math.min(d.goal,S.daily.p[d.k]), b=$('mb-'+d.k); if(!b) continue; $('mp-'+d.k).style.width=(v/d.goal*100)+'%'; $('ms-'+d.k).textContent=`${v} / ${d.goal}`;
@@ -1488,7 +1515,7 @@ function refreshList(){
 /* 一覧のタップ */
 $('list').addEventListener('click',e=>{
   Snd.init();
-  const t=e.target.closest('[data-buy],[data-perm],[data-daily],[data-ach],[data-hero],[data-mg],[data-exp],[data-expget],[data-bond],[data-tixbuy],#restBtn'); if(!t) return;
+  const t=e.target.closest('[data-buy],[data-perm],[data-sperm],[data-daily],[data-ach],[data-hero],[data-mg],[data-exp],[data-expget],[data-bond],[data-tixbuy],#restBtn'); if(!t) return;
   if(t.dataset.mg) return mgOpen(t.dataset.mg);
   if(t.dataset.exp!==undefined) return expPick(+t.dataset.exp);
   if(t.dataset.expget!==undefined) return expGet(+t.dataset.expget,t);
@@ -1506,6 +1533,8 @@ $('list').addEventListener('click',e=>{
     const before=st.lv; S.gold-=q.c; st.lv+=q.n; S.daily.p.lvup+=q.n; S.stats.lvups+=q.n;
     if(nextMilestone(before)<=st.lv){ Snd.milestone(); Native.haptic('success'); toast(`${HEROES[i].name}のちからが大きく上がった！`); sparkleRow(i); } else { Snd.buy(); Native.haptic('light'); }
     pressFx(t); buildParty(); refreshList(); return; }
+  if(t.dataset.sperm){ const p=SPERMS.find(x=>x.key===t.dataset.sperm), lv=S.sperm[p.key]; if(lv>=p.max) return; if(S.stones<p.cost(lv)) return nope(t,'きらきら石が足りません');
+    S.stones-=p.cost(lv); S.sperm[p.key]++; tixUpdate(); Snd.milestone(); Native.haptic('success'); pressFx(t); refreshList(); save(); return; }
   if(t.dataset.perm){ const p=PERMS.find(x=>x.key===t.dataset.perm), lv=S.perm[p.key]; if(lv>=p.max) return; if(S.gems<p.cost(lv)) return nope(t,'星のかけらが足りません');
     S.gems-=p.cost(lv); S.perm[p.key]++; Snd.milestone(); Native.haptic('success'); pressFx(t); refreshList(); save(); return; }
   if(t.dataset.daily){ const k=t.dataset.daily;
@@ -1651,7 +1680,7 @@ function updateDots(){
   $('dot-party').style.display = affordable?'block':'none';
   const mis = DAILY.some(d=>!S.daily.got[d.k]&&S.daily.p[d.k]>=d.goal) || (!S.daily.bonus&&DAILY.every(d=>S.daily.got[d.k])) || ACH.some(a=>!S.ach[a.k]&&a.chk());
   $('dot-mission').style.display = mis?'block':'none';
-  $('dot-up').style.display = PERMS.some(p=>S.perm[p.key]<p.max&&S.gems>=p.cost(S.perm[p.key])) ? 'block':'none';
+  $('dot-up').style.display = (PERMS.some(p=>S.perm[p.key]<p.max&&S.gems>=p.cost(S.perm[p.key]))||SPERMS.some(p=>S.sperm[p.key]<p.max&&S.stones>=p.cost(S.sperm[p.key]))) ? 'block':'none';
   $('dot-play').style.display = playDot()?'block':'none';
   $('dot-rest').style.display = feathersFor(S.maxStage)>=Math.max(5,S.feathers*0.5) ? 'block':'none';
 }
@@ -1669,13 +1698,13 @@ const ic=(svg,s)=>svg.replace('viewBox',`width="${s}" height="${s}" style="verti
 function met(i){ const h=S.heroes[i]; return h.lv>0||h.star>0||(S.bond[i]||0)>0; }
 function tixUpdate(){ const t=now(), P=S.play;
   if(P.tix>=TIX_MAX){ P.tixAt=t; return; }
-  const n=Math.floor((t-P.tixAt)/(TIX_SEC*1000)); if(n>0){ P.tix=Math.min(TIX_MAX,P.tix+n); P.tixAt+=n*TIX_SEC*1000; if(P.tix>=TIX_MAX) P.tixAt=t; } }
-function tixNext(){ return S.play.tix>=TIX_MAX?0:Math.max(0,(S.play.tixAt+TIX_SEC*1000-now())/1000); }
+  const n=Math.floor((t-P.tixAt)/(tixSec()*1000)); if(n>0){ P.tix=Math.min(TIX_MAX,P.tix+n); P.tixAt+=n*tixSec()*1000; if(P.tix>=TIX_MAX) P.tixAt=t; } }
+function tixNext(){ return S.play.tix>=TIX_MAX?0:Math.max(0,(S.play.tixAt+tixSec()*1000-now())/1000); }
 function incomeUnit(){ return Math.max(goldPerSec(), enemyGold(Math.max(1,S.stage))/2, 1); } // コイン報酬の基準（放置1秒ぶん）
 function gainStones(n){ S.stones+=n; }
 function addGoldBuff(min){ const t=now(); const base=Math.max(t,S.buff.goldEnd); S.buff.goldEnd=Math.min(t+60*60000, base+min*60000); }
 function expReward(e){ const P=EXP_PLANS[e.p], b=S.bond[e.h]||0;
-  return {gold:Math.floor(incomeUnit()*P.m*60*P.gs), st:Math.round(P.st*(1+b*0.05)), gem:P.gem}; }
+  const m=1+S.sperm.map*0.1; return {gold:Math.floor(incomeUnit()*P.m*60*P.gs*m), st:Math.round(P.st*(1+b*0.05)*m), gem:Math.round(P.gem*m)}; }
 
 function playHTML(){
   tixUpdate();
@@ -1776,7 +1805,8 @@ function mgEnd(){ if(!MG||MG.over) return; MG.over=true; cancelAnimationFrame(MG
   $('mgQuit').style.display='none';
 }
 function mgClose(){ $('mg').onpointerdown=null; $('mg').classList.remove('show'); $('mg').innerHTML=''; MG=null; renderList(); }
-function mgReward(k,sc){
+function mgReward(k,sc){ const r=mgReward0(k,sc), m=1+S.sperm.lucky*0.1; if(r.gold) r.gold=Math.floor(r.gold*m); if(r.st) r.st=Math.round(r.st*m); if(r.gem) r.gem=Math.round(r.gem*m); return r; }
+function mgReward0(k,sc){
   if(k==='whack') return {gold:Math.floor(incomeUnit()*sc*6), st:Math.floor(sc/6)};
   if(k==='memory'){ const pairs=MG.data.pairs||0, all=pairs>=6; return {st:pairs+(all?4:0), gem:all?3:0}; }
   return {buff:Math.min(30,sc*2), st:Math.floor(sc/4)};
@@ -1841,9 +1871,10 @@ function frame(t){
   dayRollover();
   if(enemy && enemy.hp>0 && t>spawnLock){
     // 仲間それぞれが自分のペースで攻撃（アニメーションの再生とは別に、時間どおりにダメージを出す）
-    const rm=rageMult();
+    const rm=rageMult(), atkSpd=atkSpeed(), crR=critRate();
     outer: for(let i=0;i<HEROES.length;i++){ if(!S.heroes[i].lv) continue; heroTimers[i]-=rdt;
-      while(heroTimers[i]<=0){ const iv=1+(i%4)*0.12; heroTimers[i]+=iv; const d=heroDps(i)*rm*iv;
+      while(heroTimers[i]<=0){ const iv=1+(i%4)*0.12; heroTimers[i]+=iv/atkSpd; const cr=Math.random()<crR; const d=heroBase(i)*rm*iv*(cr?3:1);
+        if(cr) critFx(i);
         if($('ph'+i)) heroAttack(i,d);
         else if(dealDamage(d)) break outer;
         if(!enemy || enemy.hp<=0) break outer; } }
