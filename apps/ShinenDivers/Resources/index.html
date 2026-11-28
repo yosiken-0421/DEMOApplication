@@ -188,7 +188,7 @@ const ENEMY_KINDS = [
   { name:'ゴースト', shape:'ghost' }, { name:'キノコ', shape:'shroom' },
 ];
 // ChatGPT で作った敵の画像（無い種類はプログラムで描く）
-const ENEMY_IMG = {}; ['slime', 'bat', 'golem', 'ghost'].forEach(k => { const i = new Image(); i.src = 'en_' + k + '.png'; ENEMY_IMG[k] = i; });
+const ENEMY_IMG = {}; ['slime', 'bat', 'golem', 'ghost', 'shroom'].forEach(k => { const i = new Image(); i.src = 'en_' + k + '.png'; ENEMY_IMG[k] = i; });
 const KILLS_PER_FLOOR = 8;
 const STONE_PER_PULL = 100;
 
