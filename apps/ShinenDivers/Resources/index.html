@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>深淵ダイバーズ</title>
+<style>
+:root{
+  --bg:#0d0a24; --bg2:#17123a; --card:#1f1950; --card2:#2a2266; --line:#3d3488;
+  --text:#f5f2ff; --sub:#b4acdf; --gold:#ffd36b; --gold2:#e9a93c; --cyan:#79e0ff; --red:#ff7487; --green:#7cf0a8; --purple:#c59bff;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#hud{padding:calc(var(--st) + 6px) 10px 6px;display:flex;gap:6px;align-items:center;background:linear-gradient(180deg,#07051a,rgba(7,5,26,.6));z-index:3}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.pill.gold{color:var(--gold)} .pill.cyan{color:var(--cyan)} .pill.pur{color:var(--purple)}
+#floorPill{flex:1;justify-content:center;font-size:14px;color:#fff;background:linear-gradient(90deg,rgba(255,211,107,.15),rgba(255,211,107,.04));border-color:rgba(255,211,107,.35)}
+#stage{position:relative;flex:0 0 44%;min-height:250px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#skills{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:8px;z-index:2}
+.sk{width:46px;height:46px;border-radius:50%;position:relative;background-size:cover;background-position:center;border:2px solid var(--gold2);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sk .cd{position:absolute;inset:0;border-radius:50%}
+.sk .lv{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-size:9px;background:#000a;border-radius:6px;padding:0 4px;font-weight:800;white-space:nowrap}
+.sk.ready{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,211,107,.6)}50%{box-shadow:0 0 0 5px rgba(255,211,107,0)}}
+#stageTop{position:absolute;left:8px;right:8px;top:6px;display:flex;gap:6px;align-items:flex-start;z-index:2;pointer-events:none}
+#stageTop>*{pointer-events:auto}
+#hpbox{flex:1;background:rgba(0,0,0,.45);border-radius:10px;padding:4px 7px;font-size:11px}
+.bar{height:7px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
+.bar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#57e389,#a6f7c2);transition:width .15s}
+.bar.boss>i{background:linear-gradient(90deg,#ff6a7f,#ffb36b)}
+#chestBtn{background:rgba(0,0,0,.5);border:1px solid var(--gold2);border-radius:12px;padding:4px 8px;font-size:11px;font-weight:800;color:var(--gold);text-align:center;min-width:64px}
+#chestBtn .bar>i{background:linear-gradient(90deg,#ffd36b,#ff9f43)}
+#chestBtn.full{animation:pulse 1.2s infinite}
+#bossBtn{position:absolute;right:8px;top:50px;z-index:2;display:none;background:linear-gradient(180deg,#ff7a8a,#d63d5a);color:#fff;font-weight:900;border-radius:12px;padding:7px 10px;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#bossTimer{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:2;font-weight:900;font-size:15px;color:#ffb3bd;text-shadow:0 2px 4px #000;display:none}
+#panel{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 10px 14px;background:radial-gradient(120% 60% at 50% 0%,#1c1648 0%,var(--bg) 70%)}
+.page{display:none}.page.on{display:block}
+nav{display:flex;background:rgba(8,6,24,.96);border-top:1px solid var(--line);padding-bottom:var(--sb)}
+nav button{flex:1;padding:7px 0 6px;font-size:10px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button b{font-size:19px;line-height:1}
+nav button.on{color:var(--gold)}
+nav .dot{position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
+nav .dot.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.card h3{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:800}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1;min-width:0}
+.small{font-size:11px;color:var(--sub)}
+.tiny{font-size:10px;color:var(--sub)}
+.big{font-size:18px;font-weight:900}
+.btn{background:linear-gradient(180deg,#ffdc85,#eca43b);color:#3a2200;font-weight:900;border-radius:11px;padding:8px 10px;font-size:13px;white-space:nowrap;box-shadow:0 2px 0 #9b6420}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.sm{padding:6px 8px;font-size:12px}
+.btn.blue{background:linear-gradient(180deg,#8fe6ff,#3fa9e0);color:#06223a;box-shadow:0 2px 0 #1f6c99}
+.btn.pur{background:linear-gradient(180deg,#d6b4ff,#9a68f0);color:#22104a;box-shadow:0 2px 0 #5d3aa8}
+.btn.red{background:linear-gradient(180deg,#ff9aa8,#e0506a);color:#3a0712;box-shadow:0 2px 0 #8e2537}
+.btn.gray,.btn:disabled{background:#3b3570;color:#8f88c4;box-shadow:none}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1;padding:5px 6px;font-size:11px;border-radius:8px;color:var(--sub);font-weight:800}
+.seg button.on{background:var(--card2);color:var(--gold)}
+.face{width:52px;height:52px;border-radius:12px;background-size:cover;background-position:center;flex:0 0 auto;border:2px solid var(--line)}
+.rar-R{color:#b9c3d6}.rar-SR{color:#7fd0ff}.rar-SSR{color:#ffd36b}
+.tag{display:inline-block;font-size:10px;font-weight:900;border-radius:6px;padding:1px 5px;background:rgba(255,255,255,.1)}
+.tag.SSR{background:linear-gradient(90deg,#ffd36b,#ff9f43);color:#3a2200}
+.tag.SR{background:#2f8fd1;color:#fff}
+.tag.R{background:#5b6680;color:#fff}
+.stars{color:var(--gold);font-size:11px;letter-spacing:-1px}
+.list>div{border-top:1px solid rgba(255,255,255,.07);padding:7px 0}
+.list>div:first-child{border-top:0}
+#modal{position:fixed;inset:0;background:rgba(3,2,12,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}
+#modalBox{background:var(--bg2);border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;max-height:86vh;overflow-y:auto;padding:14px}
+#modalBox h2{margin:0 0 8px;font-size:17px}
+.gres{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.gi{background:var(--card);border-radius:10px;padding:5px 3px;text-align:center;font-size:10px;font-weight:800;border:1px solid var(--line);opacity:0;transform:scale(.6);animation:pop .35s forwards;line-height:1.25;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gi.SSR{border-color:var(--gold);background:radial-gradient(circle,#5a4310,#2a1f08);box-shadow:0 0 12px rgba(255,211,107,.6)}
+.gi.SR{border-color:#4fb3f0;background:radial-gradient(circle,#173d5e,#0f2033)}
+.gi .ic{font-size:20px}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+table.rates{width:100%;border-collapse:collapse;font-size:11px}
+table.rates td,table.rates th{border-bottom:1px solid rgba(255,255,255,.08);padding:4px;text-align:left}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 52px);transform:translateX(-50%);background:rgba(20,15,50,.95);border:1px solid var(--gold2);color:var(--gold);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+.banner{border-radius:14px;padding:10px;margin:8px 0;border:1px solid var(--line)}
+.banner.w{background:linear-gradient(135deg,#3b2a0e,#1f1950 60%)}
+.banner.m{background:linear-gradient(135deg,#0f3550,#1f1950 60%)}
+.banner.a{background:linear-gradient(135deg,#3d1a52,#1f1950 60%)}
+.banner h4{margin:0;font-size:15px}
+.mission{display:flex;align-items:center;gap:8px}
+.chk{color:var(--green);font-weight:900}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="pill gold">💰<span id="hGold">0</span></div>
+    <div class="pill cyan">💎<span id="hStone">0</span></div>
+    <div class="pill" id="floorPill">地下 <span id="hFloor">1</span> 階</div>
+    <div class="pill pur">✨<span id="hGlow">0</span></div>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="stageTop">
+      <div id="hpbox">
+        <div class="row"><span>パーティHP</span><span class="grow"></span><span id="hpTxt"></span></div>
+        <div class="bar"><i id="hpBar"></i></div>
+        <div class="row" style="margin-top:4px"><span id="enName">スライム</span><span class="grow"></span><span id="enHpTxt"></span></div>
+        <div class="bar" id="enBarW"><i id="enBar" style="background:linear-gradient(90deg,#ff6a7f,#ff9db0)"></i></div>
+      </div>
+      <button id="chestBtn"><div>🎁 放置報酬</div><div class="bar"><i id="chestBar"></i></div><div id="chestTxt" class="tiny" style="color:var(--gold)">0%</div></button>
+    </div>
+    <div id="bossTimer"></div>
+    <button id="bossBtn">⚔ ボスに挑む</button>
+    <div id="skills"></div>
+  </div>
+  <div id="panel">
+    <div class="page on" id="pg-dive"></div>
+    <div class="page" id="pg-party"></div>
+    <div class="page" id="pg-weapon"></div>
+    <div class="page" id="pg-gacha"></div>
+    <div class="page" id="pg-reborn"></div>
+    <div class="page" id="pg-mission"></div>
+  </div>
+  <nav id="nav">
+    <button data-p="dive" class="on"><b>🗝</b>冒険</button>
+    <button data-p="party"><b>🧑‍🤝‍🧑</b>仲間</button>
+    <button data-p="weapon"><b>⚔️</b>武器</button>
+    <button data-p="gacha"><b>🔮</b>ガチャ<span class="dot" id="dotGacha"></span></button>
+    <button data-p="reborn"><b>✨</b>転生</button>
+    <button data-p="mission"><b>📜</b>任務<span class="dot" id="dotMission"></span></button>
+  </nav>
+</div>
+<div id="modal"><div id="modalBox"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+// ===================== 基本データ =====================
+const KEY = 'shinendivers_v1';
+const CHARS = [
+  { id:'rain',  name:'レイン',   role:'剣士',     atk:10, hp:60,  cost:5,  iv:0.8, color:'#6fb6ff',
+    act:{ name:'蒼閃斬', cd:10, desc:l=>`敵に攻撃力×${fmtS(6+2*l)}の大ダメージ` },
+    pas:{ name:'不屈の剣', desc:l=>`ボスへのダメージ +${10*l}%` } },
+  { id:'milfy', name:'ミルフィ', role:'魔法使い', atk:14, hp:40,  cost:12, iv:1.4, color:'#c59bff',
+    act:{ name:'星降る夜', cd:14, desc:l=>`星を5つ降らせ、1つにつき攻撃力×${fmtS(1.6+0.5*l)}` },
+    pas:{ name:'魔力の泉', desc:l=>`パーティ全員の攻撃力 +${4*l}%` } },
+  { id:'kai',   name:'カイ',     role:'弓使い',   atk:12, hp:45,  cost:9,  iv:1.0, color:'#7cf0a8',
+    act:{ name:'一点穿ち', cd:11, desc:l=>`必ず会心になる矢（攻撃力×${fmtS(5+2*l)}）` },
+    pas:{ name:'鷹の目', desc:l=>`会心率 +${2*l}%` } },
+  { id:'gald',  name:'ガルド',   role:'盾役',     atk:6,  hp:120, cost:7,  iv:1.6, color:'#ffd36b',
+    act:{ name:'鉄壁の陣', cd:16, desc:l=>`6秒間、受けるダメージ -${Math.min(85,40+5*l)}%` },
+    pas:{ name:'頑強', desc:l=>`パーティHP +${8*l}%` } },
+  { id:'noel',  name:'ノエル',   role:'回復役',   atk:4,  hp:50,  cost:6,  iv:1.8, color:'#9fe8ff',
+    act:{ name:'癒しの祈り', cd:12, desc:l=>`パーティHPを${Math.min(100,20+5*l)}%回復` },
+    pas:{ name:'祝福', desc:l=>`毎秒HPを${fmtS(0.4*l)}%回復` } },
+];
+const CH = Object.fromEntries(CHARS.map(c => [c.id, c]));
+const RAR = { R:{ base:0.3, gold:1 }, SR:{ base:0.9, gold:3 }, SSR:{ base:2.2, gold:10 } };
+const WEAPONS = [
+  ['w_rain_r','rain','R','鉄の片手剣'],['w_rain_sr','rain','SR','蒼鋼のブレード'],['w_rain_ssr','rain','SSR','星断ちの蒼剣'],
+  ['w_milfy_r','milfy','R','見習いの杖'],['w_milfy_sr','milfy','SR','三日月のロッド'],['w_milfy_ssr','milfy','SSR','星詠みの杖'],
+  ['w_kai_r','kai','R','狩人の短弓'],['w_kai_sr','kai','SR','翠風の長弓'],['w_kai_ssr','kai','SSR','天穿つ白弓'],
+  ['w_gald_r','gald','R','木の大盾'],['w_gald_sr','gald','SR','蒼鉄の大盾'],['w_gald_ssr','gald','SSR','不落の紋章盾'],
+  ['w_noel_r','noel','R','祈りの小杖'],['w_noel_sr','noel','SR','白羽の聖杖'],['w_noel_ssr','noel','SSR','天使の祝杖'],
+].map(([id,ch,rar,name]) => ({ id, ch, rar, name }));
+const WP = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
+const WICON = { rain:'🗡', milfy:'🪄', kai:'🏹', gald:'🛡', noel:'🔱' };
+const RELICS = [
+  { id:'emblem',  name:'勇者の紋章',   base:1, desc:l=>`全員の攻撃力 +${25*l}%` },
+  { id:'compass', name:'黄金の羅針盤', base:1, desc:l=>`ゴールド獲得 +${20*l}%` },
+  { id:'amulet',  name:'守護の護符',   base:1, desc:l=>`パーティHP +${20*l}%` },
+  { id:'hourglass', name:'深淵の砂時計', base:2, desc:l=>`放置報酬 +${15*l}%` },
+  { id:'feather', name:'鷹の羽根',     base:2, desc:l=>`会心ダメージ +${10*l}%` },
+  { id:'gear',    name:'時の歯車',     base:3, max:10, desc:l=>`ボス戦の制限時間 +${2*l}秒` },
+  { id:'jar',     name:'星屑の壺',     base:3, desc:l=>`ダイブ石の獲得量 +${10*l}%` },
+  { id:'boots',   name:'飛翔の靴',     base:5, max:20, desc:l=>`転生後のスタート階層 +${5*l}` },
+];
+const RESEARCH = [
+  { id:'atk',  name:'攻撃研究', desc:l=>`全員の攻撃力 +${5*l}%`, max:999 },
+  { id:'gold', name:'金脈研究', desc:l=>`ゴールド獲得 +${8*l}%`, max:999 },
+  { id:'idle', name:'放置研究', desc:l=>`放置報酬の上限 +${l}時間`, max:8 },
+];
+const ENEMY_KINDS = [
+  { name:'スライム', shape:'slime' }, { name:'コウモリ', shape:'bat' }, { name:'ゴーレム', shape:'golem' },
+  { name:'ゴースト', shape:'ghost' }, { name:'キノコ', shape:'shroom' },
+];
+const KILLS_PER_FLOOR = 8;
+const STONE_PER_PULL = 100;
+
+// ===================== 数値の表示 =====================
+const UNITS = ['', '万', '億', '兆', '京', '垓', '𥝱', '穣', '溝', '澗', '正', '載', '極'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  n = Math.floor(n);
+  if (n < 10000) return String(n);
+  let u = 0; while (n >= 10000 && u < UNITS.length - 1) { n /= 10000; u++; }
+  if (n >= 10000) return n.toExponential(2);
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) + UNITS[u];
+}
+function fmtS(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+
+// ===================== セーブ =====================
+function newState() {
+  const chars = {}; CHARS.forEach((c, i) => chars[c.id] = { lv: i === 0 ? 1 : 0, awk: 0, shards: 0, sLv: 1, pLv: 1, tal: { a:0, h:0, c:0 }, wep: 'w_' + c.id + '_r' });
+  const weps = {}; CHARS.forEach(c => weps['w_' + c.id + '_r'] = { lv: 1, star: 1, shards: 0 });
+  return {
+    v: 1, gold: 0, stones: 300, glow: 0, tickets: { w: 2, m: 2, a: 1 }, mats: { book: 0, evo: 0, boost: 0 },
+    floor: 1, kills: 0, auto: true, maxRun: 1, maxEver: 1, prestiges: 0,
+    chars, weps, relics: {}, research: { atk: 0, gold: 0, idle: 0, cur: null },
+    chestT: Date.now(), gacha: { w: { pulls: 0, pity: 0, pts: 0 }, m: { pulls: 0 }, a: { pulls: 0 } },
+    daily: null, login: { last: '', day: 0 }, ach: { f10: 0, boss: 0, f25: 0 },
+    set: { autoSkill: true, buy: 1 }, stats: { kills: 0 },
+  };
+}
+let S;
+function load() {
+  let raw = null;
+  try { raw = (typeof window.__SD_SAVE__ === 'string' && window.__SD_SAVE__) || localStorage.getItem(KEY); } catch (e) {}
+  const base = newState();
+  if (raw) {
+    try {
+      const o = JSON.parse(raw);
+      const fresh = newState();
+      S = Object.assign(base, o);
+      // 足りない項目を補う（将来の追加に備えて）
+      CHARS.forEach(c => { S.chars[c.id] = Object.assign(fresh.chars[c.id], (o.chars || {})[c.id] || {}); });
+      for (const k of ['tickets', 'mats', 'research', 'gacha', 'ach', 'set', 'stats']) S[k] = Object.assign(fresh[k], o[k] || {});
+      S.gacha.w = Object.assign(fresh.gacha.w, (o.gacha || {}).w || {});
+    } catch (e) { S = base; }
+  } else S = base;
+  if (!S.chestT) S.chestT = Date.now();
+}
+function save() {
+  const s = JSON.stringify(S);
+  try { localStorage.setItem(KEY, s); } catch (e) {}
+  try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'save', data: s })); } catch (e) {}
+}
+function haptic(kind) { try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'haptic', kind: kind || 'light' })); } catch (e) {} }
+
+// ===================== 計算式 =====================
+const isBoss = f => f % 10 === 0;
+const enemyHP = f => 10 * Math.pow(1.17, f - 1) * (isBoss(f) ? 6 : 1);
+const enemyAtk = f => 2 * Math.pow(1.10, f - 1) * (isBoss(f) ? 2.5 : 1);
+const goldDrop = f => 1.5 * Math.pow(1.155, f - 1) * (isBoss(f) ? 8 : 1) * goldMul();
+const lvMul = L => L <= 0 ? 0 : L * Math.pow(1.035, L - 1);
+const hpMul = L => L <= 0 ? 0 : (1 + 0.2 * (L - 1)) * Math.pow(1.02, L - 1);
+const relic = id => S.relics[id] || 0;
+const goldMul = () => (1 + 0.20 * relic('compass')) * (1 + 0.08 * S.research.gold);
+const awkMul = a => 1 + 0.5 * a;
+function lvCost(id, L) { // L = 今のレベル → 次へ上げる費用
+  const c = CH[id]; if (L === 0) return c.cost * 3;
+  return c.cost * Math.pow(1.085, L - 1);
+}
+function weaponMul(id) {
+  const st = S.chars[id]; const w = S.weps[st.wep]; if (!w) return 1;
+  const r = RAR[WP[st.wep].rar];
+  return 1 + r.base * (1 + 0.15 * (w.lv - 1)) * (1 + 0.6 * (w.star - 1));
+}
+function teamAtkMul() {
+  return (1 + 0.25 * relic('emblem')) * (1 + 0.05 * S.research.atk) * (1 + 0.04 * (S.chars.milfy.lv > 0 ? S.chars.milfy.pLv : 0));
+}
+function charAtk(id) {
+  const st = S.chars[id]; if (st.lv <= 0) return 0;
+  return CH[id].atk * lvMul(st.lv) * awkMul(st.awk) * weaponMul(id) * (1 + 0.1 * st.tal.a) * teamAtkMul();
+}
+function totalDps() { return CHARS.reduce((s, c) => s + charAtk(c.id), 0); }
+function critRate() { return 0.05 + (S.chars.kai.lv > 0 ? 0.02 * S.chars.kai.pLv : 0) + CHARS.reduce((s, c) => s + 0.01 * S.chars[c.id].tal.c, 0); }
+function critMul() { return 2 + 0.1 * relic('feather'); }
+function partyMaxHP() {
+  let h = 0; CHARS.forEach(c => { const st = S.chars[c.id]; if (st.lv > 0) h += c.hp * hpMul(st.lv) * awkMul(st.awk) * (1 + 0.1 * st.tal.h) * (c.id === 'gald' ? weaponMul('gald') : 1); });
+  return h * (1 + 0.2 * relic('amulet')) * (1 + 0.08 * (S.chars.gald.lv > 0 ? S.chars.gald.pLv : 0));
+}
+const idleCapH = () => 8 + S.research.idle;
+const idleMul = () => 1 + 0.15 * relic('hourglass');
+const stoneMul = () => 1 + 0.10 * relic('jar');
+const bossTime = () => 30 + 2 * relic('gear');
+function talentPts(id) { return Math.floor(S.chars[id].lv / 10); }
+function talentUsed(id) { const t = S.chars[id].tal; return t.a + t.h + t.c; }
+
+// 放置報酬（1秒あたり）
+function idleRates() {
+  const f = Math.max(1, S.floor - (isBoss(S.floor) ? 1 : 0));
+  const kps = clamp(totalDps() / enemyHP(f), 0, 1);
+  return {
+    gold: goldDrop(f) * kps * 0.6 * idleMul(),
+    stone: 60 / 3600 * stoneMul() * idleMul(),
+    evo: 1 / 3600 * idleMul(),
+    book: 0.5 / 3600 * idleMul(),
+  };
+}
+function chestSecs() { return clamp((Date.now() - S.chestT) / 1000, 0, idleCapH() * 3600); }
+
+// ===================== 戦闘（ランタイム） =====================
+const B = {
+  hp: 0, maxHp: 1, enemy: null, atkT: {}, cdT: {}, enemyT: 0, shieldT: 0, bossLeft: 0,
+  anim: {}, projs: [], texts: [], parts: [], flash: 0, shake: 0, walk: 0, trial: null, deadT: 0,
+};
+function spawnEnemy() {
+  const f = S.floor;
+  const tier = Math.floor((f - 1) / 10);
+  const kind = ENEMY_KINDS[tier % ENEMY_KINDS.length];
+  const hue = (tier * 47 + 140) % 360;
+  const boss = isBoss(f);
+  B.enemy = { hp: enemyHP(f), max: enemyHP(f), boss, kind, hue, name: (tier >= ENEMY_KINDS.length ? '深層' : '') + kind.name + (boss ? 'の主' : ''), born: performance.now(), dying: 0, hit: 0 };
+  if (boss) B.bossLeft = bossTime();
+  B.enemyT = 1.2;
+}
+function resetParty() { B.maxHp = partyMaxHP(); B.hp = B.maxHp; }
+function dealDamage(dmg, opt = {}) {
+  const e = B.enemy; if (!e || e.dying) return;
+  if (B.trial) { B.trial.dmg += dmg; addText(dmg, opt); e.hit = 1; return; }
+  if (e.boss && S.chars.rain.lv > 0) dmg *= 1 + 0.1 * S.chars.rain.pLv;
+  e.hp -= dmg; e.hit = 1; addText(dmg, opt);
+  if (e.hp <= 0) killEnemy();
+}
+function addText(n, opt) {
+  B.texts.push({ x: 0.72 + (Math.random() - 0.5) * 0.12, y: 0.42 + (Math.random() - 0.5) * 0.1, t: 0, s: fmt(n), crit: !!opt.crit, col: opt.col || (opt.crit ? '#ffd36b' : '#ffffff') });
+  if (B.texts.length > 40) B.texts.shift();
+}
+function killEnemy() {
+  const e = B.enemy; e.dying = 0.001;
+  const f = S.floor;
+  S.gold += goldDrop(f);
+  S.stats.kills++; dailyAdd('kills', 1);
+  burst(0.74, 0.5, `hsl(${e.hue},90%,70%)`, e.boss ? 40 : 18);
+  if (e.boss) {
+    haptic('success');
+    // 初回撃破の報酬
+    if (f > S.ach.boss) { S.ach.boss = f; S.tickets.w += 2; toast(`ボス初撃破！ 武器チケット×2`); }
+    B.bossLeft = 0;
+  }
+  S.kills++;
+  setTimeout(nextEnemy, e.boss ? 900 : 420);
+}
+function nextEnemy() {
+  if (B.trial) return;
+  if (S.auto && (S.kills >= KILLS_PER_FLOOR || isBoss(S.floor))) advanceFloor();
+  else if (!S.auto && S.kills >= KILLS_PER_FLOOR) S.kills = 0;
+  spawnEnemy();
+}
+function advanceFloor() {
+  S.floor++; S.kills = 0; B.walk = 1;
+  if (S.floor > S.maxRun) S.maxRun = S.floor;
+  if (S.floor > S.maxEver) {
+    S.maxEver = S.floor;
+    // 10階ごとの到達報酬
+    const f10 = Math.floor((S.floor - 1) / 10) * 10;
+    if (f10 > S.ach.f10) { S.ach.f10 = f10; S.stones += Math.round(100 * stoneMul()); toast(`地下${f10}階 到達！ ダイブ石×${Math.round(100 * stoneMul())}`); }
+    const f25 = Math.floor((S.floor - 1) / 25) * 25;
+    if (f25 > S.ach.f25) { S.ach.f25 = f25; S.tickets.a += 3; setTimeout(() => toast(`地下${f25}階 到達！ 仲間チケット×3`), 1600); }
+  }
+  B.hp = Math.min(B.maxHp, B.hp + B.maxHp * 0.25);
+}
+function retreat(msg) {
+  S.auto = false; S.kills = 0;
+  if (S.floor > 1) S.floor--;
+  if (isBoss(S.floor) && S.floor > 1) S.floor--; // ボス階では修行しない
+  B.bossLeft = 0; resetParty(); spawnEnemy();
+  toast(msg); haptic('soft'); renderDive();
+}
+function castSkill(id) {
+  const st = S.chars[id]; if (st.lv <= 0 || (B.cdT[id] || 0) > 0 || !B.enemy || B.enemy.dying) return;
+  const c = CH[id]; const atk = charAtk(id); const l = st.sLv;
+  B.cdT[id] = c.act.cd;
+  B.anim[id] = { t: 0, kind: 'skill' };
+  if (id === 'rain') { setTimeout(() => { dealDamage(atk * (6 + 2 * l), { col: '#8fd0ff' }); slashFx('#8fd0ff', 1.6); B.shake = 0.4; }, 260); }
+  if (id === 'milfy') { for (let i = 0; i < 5; i++) setTimeout(() => { B.projs.push({ kind: 'star', x: 0.6 + Math.random() * 0.25, y: -0.05, tx: 0.74, ty: 0.5, t: 0, dur: 0.45, dmg: atk * (1.6 + 0.5 * l), col: '#ffe48a' }); }, i * 150); }
+  if (id === 'kai') { B.projs.push({ kind: 'arrow', ...charPos('kai'), tx: 0.74, ty: 0.5, t: 0, dur: 0.25, dmg: atk * (5 + 2 * l) * critMul(), crit: true, big: true, col: '#7cf0a8' }); }
+  if (id === 'gald') { B.shieldT = 6; B.texts.push({ x: 0.27, y: 0.4, t: 0, s: '鉄壁の陣！', crit: true, col: '#ffd36b' }); }
+  if (id === 'noel') { const h = B.maxHp * Math.min(1, 0.2 + 0.05 * l); B.hp = Math.min(B.maxHp, B.hp + h); healFx(); }
+  haptic('light');
+}
+function startTrial() {
+  const d = S.daily; if (!d || d.trials <= 0 || B.trial) return;
+  d.trials--; closeModal();
+  B.trial = { left: 30, dmg: 0, need: totalDps() * 30 };
+  B.enemy = { hp: 1, max: 1, boss: true, kind: { name: '試練の石像', shape: 'golem' }, hue: 45, name: '試練の石像', born: performance.now(), dying: 0, hit: 0 };
+  B.bossLeft = 0; toast('日替わり試練！ 30秒でたくさんダメージを与えよう（タップも有効）');
+  renderDive();
+}
+function endTrial() {
+  const tr = B.trial; B.trial = null;
+  const ratio = tr.dmg / Math.max(1, tr.need);
+  const tk = 2 + (ratio >= 1.3 ? 1 : 0) + (ratio >= 2 ? 1 : 0);
+  const wd = new Date().getDay(); // 0=日
+  const evo = (wd === 0 || wd % 2 === 1) ? 5 : 0, book = (wd === 0 || wd % 2 === 0) ? 2 : 0;
+  S.tickets.m += tk; S.mats.evo += evo; S.mats.book += book;
+  openModal(`<h2>試練クリア！</h2><p class="small">与えたダメージ：<b style="color:#fff">${fmt(tr.dmg)}</b>（目安の${Math.round(ratio * 100)}%）</p>
+    <div class="gres">${giHtml('🎫', '素材チケット', '×' + tk, 'SR')}${evo ? giHtml('💠', '進化石', '×' + evo, 'R') : ''}${book ? giHtml('📘', 'スキル書', '×' + book, 'R') : ''}</div>
+    <p class="tiny">タップでもダメージを与えられます。目安の130%で+1枚、200%でさらに+1枚。</p><button class="btn" style="width:100%" onclick="closeModal()">OK</button>`);
+  haptic('success'); resetParty(); spawnEnemy(); renderAll();
+}
+
+// ===================== 描画 =====================
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const IMG = {}; CHARS.forEach(c => { const i = new Image(); i.src = 'ch_' + c.id + '.png'; IMG[c.id] = i; });
+function resize() {
+  DPR = Math.min(3, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+window.addEventListener('resize', resize);
+// パーティの立ち位置（画面比）
+const SLOT = { milfy: [0.12, 0.70, 0.86], kai: [0.34, 0.70, 0.86], noel: [0.07, 0.82, 0.86], gald: [0.25, 0.82, 1.0], rain: [0.45, 0.82, 1.0] };
+const DRAW_ORDER = ['milfy', 'kai', 'gald', 'noel', 'rain'];
+function charPos(id) { const s = SLOT[id]; return { x: s[0] + 0.03, y: s[1] - 0.2 }; }
+function slashFx(col, size) { B.parts.push({ kind: 'slash', x: 0.74, y: 0.5, t: 0, col, size: size || 1 }); }
+function healFx() { for (let i = 0; i < 16; i++) B.parts.push({ kind: 'heal', x: 0.08 + Math.random() * 0.4, y: 0.85, vy: -0.25 - Math.random() * 0.3, t: 0, life: 1 + Math.random() * 0.6 }); }
+function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = 0.15 + Math.random() * 0.45; B.parts.push({ kind: 'dot', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.5 + Math.random() * 0.6, col }); } }
+
+function drawBg(now) {
+  const tier = Math.floor((S.floor - 1) / 10);
+  const hue = (230 + tier * 23) % 360;
+  const g = cx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `hsl(${hue},45%,9%)`); g.addColorStop(0.62, `hsl(${hue},40%,17%)`); g.addColorStop(1, `hsl(${hue},35%,7%)`);
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  // 奥の壁のアーチ
+  cx.save(); cx.globalAlpha = 0.25; cx.strokeStyle = `hsl(${hue},40%,40%)`; cx.lineWidth = 2;
+  const off = (B.walkOff || 0) % 1;
+  for (let i = -1; i < 4; i++) {
+    const x = (i + 1 - off) * W * 0.34;
+    cx.beginPath(); cx.moveTo(x - W * 0.1, H * 0.6); cx.lineTo(x - W * 0.1, H * 0.28); cx.quadraticCurveTo(x, H * 0.12, x + W * 0.1, H * 0.28); cx.lineTo(x + W * 0.1, H * 0.6); cx.stroke();
+  }
+  cx.restore();
+  // 床
+  const fy = H * 0.62;
+  const fg = cx.createLinearGradient(0, fy, 0, H);
+  fg.addColorStop(0, `hsl(${hue},30%,20%)`); fg.addColorStop(1, `hsl(${hue},30%,6%)`);
+  cx.fillStyle = fg; cx.fillRect(0, fy, W, H - fy);
+  cx.strokeStyle = `hsla(${hue},40%,50%,.18)`; cx.lineWidth = 1;
+  for (let i = 0; i < 9; i++) { const x = ((i - off * 1.0) / 8) * W; cx.beginPath(); cx.moveTo(x, fy); cx.lineTo(W / 2 + (x - W / 2) * 2.2, H); cx.stroke(); }
+  for (let i = 1; i < 5; i++) { const y = fy + (H - fy) * (i * i) / 20; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+  // たいまつ
+  for (const tx of [0.06, 0.94]) {
+    const x = tx * W, y = H * 0.3, fl = 0.8 + Math.sin(now / 90 + tx * 9) * 0.1 + Math.random() * 0.06;
+    const rg = cx.createRadialGradient(x, y, 2, x, y, W * 0.22 * fl);
+    rg.addColorStop(0, 'rgba(255,190,90,.38)'); rg.addColorStop(1, 'rgba(255,150,60,0)');
+    cx.fillStyle = rg; cx.fillRect(x - W * 0.25, y - W * 0.25, W * 0.5, W * 0.5);
+    cx.fillStyle = '#3a2a1a'; cx.fillRect(x - 2, y + 4, 4, 18);
+    cx.fillStyle = '#ffb347'; cx.beginPath(); cx.ellipse(x, y, 5 * fl, 9 * fl, 0, 0, 6.28); cx.fill();
+    cx.fillStyle = '#fff3b0'; cx.beginPath(); cx.ellipse(x, y + 2, 2.4, 4.5, 0, 0, 6.28); cx.fill();
+  }
+  // 漂う光の粒
+  cx.fillStyle = 'rgba(200,220,255,.5)';
+  for (let i = 0; i < 14; i++) { const x = ((i * 73 + now / 60) % 1000) / 1000 * W, y = (0.15 + ((i * 37) % 50) / 100) * H + Math.sin(now / 900 + i) * 8; cx.globalAlpha = 0.25 + 0.25 * Math.sin(now / 500 + i); cx.fillRect(x, y, 2, 2); }
+  cx.globalAlpha = 1;
+}
+function drawChar(id, now) {
+  const st = S.chars[id]; if (st.lv <= 0) return;
+  const img = IMG[id]; if (!img.complete || !img.naturalWidth) return;
+  const s = SLOT[id];
+  const h = H * 0.36 * s[2], w = h * img.naturalWidth / img.naturalHeight;
+  let x = s[0] * W, y = s[1] * H;
+  const a = B.anim[id];
+  let dx = 0, dy = Math.sin(now / 520 + s[0] * 20) * 2.2, sc = 1, glow = 0;
+  if (B.walk > 0) dy += Math.abs(Math.sin(now / 90 + s[0] * 7)) * -5;
+  if (a) {
+    const t = a.t;
+    if (id === 'rain' || id === 'gald') {
+      // 前に踏み込む（なめらかな行って戻る動き）
+      const k = t < 0.18 ? easeOut(t / 0.18) : t < 0.36 ? 1 - easeIn((t - 0.18) / 0.18) : 0;
+      dx = k * W * (a.kind === 'skill' ? 0.2 : 0.1); sc = 1 + k * 0.04;
+    } else {
+      const k = t < 0.12 ? easeOut(t / 0.12) : t < 0.3 ? 1 - (t - 0.12) / 0.18 : 0;
+      dx = -k * 6; sc = 1 + k * 0.05;
+    }
+    if (a.kind === 'skill') glow = Math.max(0, 1 - t / 0.6);
+  }
+  cx.save();
+  // 影
+  cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(x + dx, y, w * 0.32, h * 0.035, 0, 0, 6.28); cx.fill();
+  if (glow > 0) { cx.shadowColor = CH[id].color; cx.shadowBlur = 24 * glow; }
+  cx.translate(x + dx, y + dy); cx.scale(sc, sc);
+  cx.drawImage(img, -w / 2, -h, w, h);
+  cx.restore();
+}
+const easeOut = t => 1 - Math.pow(1 - t, 3), easeIn = t => t * t * t;
+function drawEnemy(now) {
+  const e = B.enemy; if (!e) return;
+  const age = (now - e.born) / 1000;
+  const appear = clamp(age / 0.35, 0, 1);
+  let alpha = appear, sc = (e.boss ? 1.45 : 1) * (0.6 + 0.4 * easeOut(appear));
+  if (e.dying) { alpha = Math.max(0, 1 - e.dying / 0.4); sc *= 1 + e.dying * 0.6; }
+  const size = H * 0.14 * sc;
+  let x = W * 0.74, y = H * 0.66 - size * 0.9;
+  if (e.hit > 0) x += Math.sin(now / 20) * 4 * e.hit;
+  const bob = Math.sin(now / 400) * size * 0.05;
+  cx.save(); cx.globalAlpha = alpha;
+  cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(x, H * 0.665, size * 0.9, size * 0.14, 0, 0, 6.28); cx.fill();
+  if (e.boss) { const ag = cx.createRadialGradient(x, y, size * 0.3, x, y, size * 1.6); ag.addColorStop(0, `hsla(${e.hue},90%,60%,.35)`); ag.addColorStop(1, `hsla(${e.hue},90%,60%,0)`); cx.fillStyle = ag; cx.fillRect(x - size * 2, y - size * 2, size * 4, size * 4); }
+  cx.translate(x, y + bob);
+  const body = `hsl(${e.hue},65%,55%)`, dark = `hsl(${e.hue},60%,32%)`, light = `hsl(${e.hue},80%,78%)`;
+  const flash = e.hit > 0.5;
+  cx.fillStyle = flash ? '#fff' : body; cx.strokeStyle = dark; cx.lineWidth = 3;
+  const sh = e.kind.shape;
+  if (sh === 'slime') {
+    const sq = 1 + Math.sin(now / 250) * 0.06;
+    cx.beginPath(); cx.moveTo(-size, size * 0.6); cx.bezierCurveTo(-size * 1.05, -size * 0.2 * sq, -size * 0.4, -size * 0.95 * sq, 0, -size * 0.95 * sq); cx.bezierCurveTo(size * 0.4, -size * 0.95 * sq, size * 1.05, -size * 0.2 * sq, size, size * 0.6); cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = light; cx.globalAlpha *= 0.6; cx.beginPath(); cx.ellipse(-size * 0.4, -size * 0.45, size * 0.18, size * 0.1, -0.6, 0, 6.28); cx.fill(); cx.globalAlpha = alpha;
+  } else if (sh === 'bat') {
+    const fl = Math.sin(now / 90) * 0.4;
+    for (const sd of [-1, 1]) { cx.save(); cx.scale(sd, 1); cx.rotate(fl * 0.5); cx.beginPath(); cx.moveTo(size * 0.3, 0); cx.quadraticCurveTo(size * 1.2, -size * 0.9, size * 1.5, -size * 0.2); cx.quadraticCurveTo(size * 1.1, -size * 0.05, size * 1.0, size * 0.25); cx.quadraticCurveTo(size * 0.7, 0.05 * size, size * 0.3, size * 0.3); cx.closePath(); cx.fillStyle = flash ? '#fff' : dark; cx.fill(); cx.restore(); }
+    cx.fillStyle = flash ? '#fff' : body; cx.beginPath(); cx.ellipse(0, 0, size * 0.55, size * 0.6, 0, 0, 6.28); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(-size * 0.35, -size * 0.45); cx.lineTo(-size * 0.2, -size * 0.85); cx.lineTo(-size * 0.05, -size * 0.5); cx.moveTo(size * 0.35, -size * 0.45); cx.lineTo(size * 0.2, -size * 0.85); cx.lineTo(size * 0.05, -size * 0.5); cx.fill();
+  } else if (sh === 'golem') {
+    cx.save(); cx.rotate(Math.sin(now / 700) * 0.03);
+    cx.fillRect(-size * 0.75, -size * 0.7, size * 1.5, size * 1.25); cx.strokeRect(-size * 0.75, -size * 0.7, size * 1.5, size * 1.25);
+    cx.fillRect(-size * 1.15, -size * 0.45, size * 0.35, size * 0.9); cx.strokeRect(-size * 1.15, -size * 0.45, size * 0.35, size * 0.9);
+    cx.fillRect(size * 0.8, -size * 0.45, size * 0.35, size * 0.9); cx.strokeRect(size * 0.8, -size * 0.45, size * 0.35, size * 0.9);
+    cx.fillStyle = dark; cx.fillRect(-size * 0.75, size * 0.1, size * 1.5, size * 0.08);
+    cx.restore();
+  } else if (sh === 'ghost') {
+    cx.globalAlpha = alpha * 0.85;
+    cx.beginPath(); cx.moveTo(-size * 0.8, size * 0.6); cx.lineTo(-size * 0.8, -size * 0.2); cx.arc(0, -size * 0.2, size * 0.8, Math.PI, 0); cx.lineTo(size * 0.8, size * 0.6);
+    for (let i = 0; i < 4; i++) { const xx = size * 0.8 - (i + 0.5) * size * 0.4; cx.quadraticCurveTo(xx, size * (0.95 + Math.sin(now / 200 + i) * 0.1), xx - size * 0.2, size * 0.6); }
+    cx.closePath(); cx.fill(); cx.stroke(); cx.globalAlpha = alpha;
+  } else {
+    cx.fillStyle = flash ? '#fff' : '#f3e6cf'; cx.fillRect(-size * 0.35, -size * 0.1, size * 0.7, size * 0.7); cx.strokeRect(-size * 0.35, -size * 0.1, size * 0.7, size * 0.7);
+    cx.fillStyle = flash ? '#fff' : body; cx.beginPath(); cx.ellipse(0, -size * 0.25, size * 1.0, size * 0.6, 0, Math.PI, 0); cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = light; for (const [px, py, r] of [[-0.5, -0.5, 0.13], [0.15, -0.65, 0.1], [0.55, -0.4, 0.12]]) { cx.beginPath(); cx.arc(px * size, py * size, r * size, 0, 6.28); cx.fill(); }
+  }
+  // 目
+  const ey = sh === 'shroom' ? size * 0.15 : sh === 'golem' ? -size * 0.25 : -size * 0.15;
+  const blink = (Math.floor(now / 2600) % 4 === 0 && (now % 2600) < 140) ? 0.15 : 1;
+  for (const sd of [-1, 1]) {
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(sd * size * 0.26, ey, size * 0.16, size * 0.2 * blink, 0, 0, 6.28); cx.fill();
+    cx.fillStyle = e.boss ? '#ff3355' : '#1a1030'; cx.beginPath(); cx.ellipse(sd * size * 0.24 - size * 0.04, ey + size * 0.02, size * 0.08, size * 0.11 * blink, 0, 0, 6.28); cx.fill();
+  }
+  if (e.boss) {
+    cx.fillStyle = '#ffd36b'; cx.strokeStyle = '#8a5a10'; cx.lineWidth = 2;
+    const cy0 = sh === 'shroom' ? -size * 0.85 : sh === 'golem' ? -size * 0.7 : -size * 0.95;
+    cx.beginPath(); cx.moveTo(-size * 0.4, cy0); cx.lineTo(-size * 0.45, cy0 - size * 0.4); cx.lineTo(-size * 0.2, cy0 - size * 0.2); cx.lineTo(0, cy0 - size * 0.5); cx.lineTo(size * 0.2, cy0 - size * 0.2); cx.lineTo(size * 0.45, cy0 - size * 0.4); cx.lineTo(size * 0.4, cy0); cx.closePath(); cx.fill(); cx.stroke();
+  }
+  cx.restore();
+}
+function drawFx(dt) {
+  // 飛び道具
+  for (const p of B.projs) {
+    p.t += dt; const k = clamp(p.t / p.dur, 0, 1);
+    const x = (p.x + (p.tx - p.x) * k) * W, y = (p.y + (p.ty - p.y) * k) * H - Math.sin(k * Math.PI) * (p.kind === 'arrow' ? H * 0.06 : p.kind === 'orb' ? H * 0.1 : 0);
+    cx.save();
+    if (p.kind === 'arrow') {
+      const ang = Math.atan2((p.ty - p.y) * H - Math.cos(k * Math.PI) * H * 0.06 * Math.PI, (p.tx - p.x) * W);
+      cx.translate(x, y); cx.rotate(ang); cx.strokeStyle = p.big ? '#b7ffd3' : '#e8e0c8'; cx.lineWidth = p.big ? 4 : 2.2;
+      if (p.big) { cx.shadowColor = '#7cf0a8'; cx.shadowBlur = 16; }
+      cx.beginPath(); cx.moveTo(-18, 0); cx.lineTo(10, 0); cx.stroke(); cx.fillStyle = '#ddd'; cx.beginPath(); cx.moveTo(14, 0); cx.lineTo(8, -4); cx.lineTo(8, 4); cx.fill();
+    } else {
+      const r = p.kind === 'star' ? 9 : p.kind === 'orb' ? 8 : 6;
+      cx.shadowColor = p.col; cx.shadowBlur = 18; cx.fillStyle = p.col;
+      cx.translate(x, y);
+      if (p.kind === 'star') { cx.rotate(p.t * 10); cx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r; cx.lineTo(Math.cos(i * Math.PI / 5) * rr, Math.sin(i * Math.PI / 5) * rr); } cx.closePath(); cx.fill(); }
+      else { cx.beginPath(); cx.arc(0, 0, r, 0, 6.28); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(0, 0, r * 0.45, 0, 6.28); cx.fill(); }
+    }
+    cx.restore();
+    if (k >= 1 && !p.done) { p.done = true; dealDamage(p.dmg, { crit: p.crit, col: p.crit ? '#ffd36b' : undefined }); burst(p.tx, p.ty, p.col, 6); }
+  }
+  B.projs = B.projs.filter(p => !p.done);
+  // パーティクル
+  for (const p of B.parts) {
+    p.t += dt;
+    if (p.kind === 'dot') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.6 * dt; cx.globalAlpha = Math.max(0, 1 - p.t / p.life); cx.fillStyle = p.col; cx.fillRect(p.x * W - 2, p.y * H - 2, 4, 4); }
+    if (p.kind === 'heal') { p.y += p.vy * dt; cx.globalAlpha = Math.max(0, 1 - p.t / p.life); cx.fillStyle = '#9dffc8'; cx.font = 'bold 14px sans-serif'; cx.fillText('+', p.x * W, p.y * H); }
+    if (p.kind === 'slash') {
+      const k = p.t / 0.3; cx.globalAlpha = Math.max(0, 1 - k); cx.strokeStyle = p.col; cx.lineWidth = 5 * p.size; cx.shadowColor = p.col; cx.shadowBlur = 14;
+      cx.beginPath(); cx.arc(p.x * W - 10, p.y * H, H * 0.14 * p.size, -1.2 + k * 0.6, 0.6 + k * 0.6); cx.stroke(); cx.shadowBlur = 0;
+    }
+    cx.globalAlpha = 1;
+  }
+  B.parts = B.parts.filter(p => p.t < (p.life || 0.3));
+  // ダメージ数字
+  for (const t of B.texts) {
+    t.t += dt; const k = t.t / 0.9;
+    cx.globalAlpha = Math.max(0, 1 - k * k);
+    cx.font = `900 ${t.crit ? 22 : 15}px -apple-system,sans-serif`; cx.textAlign = 'center';
+    cx.lineWidth = 3; cx.strokeStyle = 'rgba(0,0,0,.7)';
+    const y = (t.y - k * 0.12) * H;
+    cx.strokeText(t.s, t.x * W, y); cx.fillStyle = t.col; cx.fillText(t.s, t.x * W, y);
+  }
+  cx.globalAlpha = 1; cx.textAlign = 'left';
+  B.texts = B.texts.filter(t => t.t < 0.9);
+}
+
+// ===================== メインループ =====================
+let last = performance.now(), uiT = 0, saveT = 0;
+function tick(now) {
+  let dt = Math.min(0.1, (now - last) / 1000); last = now;
+  step(dt, now);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sh = B.shake > 0 ? (Math.random() - 0.5) * 8 * B.shake : 0;
+  cx.save(); cx.translate(sh, 0);
+  drawBg(now);
+  DRAW_ORDER.forEach(id => drawChar(id, now));
+  drawEnemy(now);
+  drawFx(dt);
+  cx.restore();
+  uiT += dt; if (uiT > 0.2) { uiT = 0; updateHud(); }
+  saveT += dt; if (saveT > 5) { saveT = 0; checkDaily(); save(); }
+  requestAnimationFrame(tick);
+}
+function step(dt, now) {
+  B.shake = Math.max(0, B.shake - dt * 2);
+  if (B.walk > 0) { B.walk = Math.max(0, B.walk - dt * 1.4); B.walkOff = (B.walkOff || 0) + dt * 1.2; }
+  for (const id in B.anim) { B.anim[id].t += dt; if (B.anim[id].t > 0.8) delete B.anim[id]; }
+  for (const id in B.cdT) B.cdT[id] = Math.max(0, B.cdT[id] - dt);
+  B.shieldT = Math.max(0, B.shieldT - dt);
+  const e = B.enemy;
+  if (e) { e.hit = Math.max(0, e.hit - dt * 4); if (e.dying) e.dying += dt; }
+  // 回復（ノエルのパッシブ）
+  if (S.chars.noel.lv > 0) B.hp = Math.min(B.maxHp, B.hp + B.maxHp * 0.004 * S.chars.noel.pLv * dt);
+  // 試練
+  if (B.trial) { B.trial.left -= dt; if (B.trial.left <= 0) { endTrial(); return; } }
+  if (!e || e.dying || B.walk > 0.3 || (now - e.born) < 350) return;
+  // パーティの攻撃
+  for (const c of CHARS) {
+    const st = S.chars[c.id]; if (st.lv <= 0) continue;
+    B.atkT[c.id] = (B.atkT[c.id] ?? Math.random() * c.iv) - dt;
+    if (B.atkT[c.id] <= 0) {
+      B.atkT[c.id] += c.iv;
+      const crit = Math.random() < critRate();
+      const dmg = charAtk(c.id) * c.iv * (crit ? critMul() : 1);
+      B.anim[c.id] = { t: 0, kind: 'atk' };
+      const p = charPos(c.id);
+      if (c.id === 'rain' || c.id === 'gald') setTimeout(() => { dealDamage(dmg, { crit }); slashFx(c.id === 'rain' ? '#bfe3ff' : '#ffe39a', c.id === 'gald' ? 1.2 : 1); }, 170);
+      else if (c.id === 'kai') B.projs.push({ kind: 'arrow', x: p.x, y: p.y, tx: 0.74, ty: 0.5, t: 0, dur: 0.28, dmg, crit, col: '#7cf0a8' });
+      else if (c.id === 'milfy') B.projs.push({ kind: 'orb', x: p.x, y: p.y - 0.05, tx: 0.74, ty: 0.5, t: 0, dur: 0.5, dmg, crit, col: '#c59bff' });
+      else B.projs.push({ kind: 'light', x: p.x, y: p.y, tx: 0.74, ty: 0.5, t: 0, dur: 0.45, dmg, crit, col: '#9fe8ff' });
+    }
+    if (S.set.autoSkill && (B.cdT[c.id] || 0) <= 0) {
+      // 自動スキル：回復は減っている時だけ、盾はボスか被ダメ多い時
+      if (c.id === 'noel' && B.hp > B.maxHp * 0.7) continue;
+      if (c.id === 'gald' && B.hp > B.maxHp * 0.85 && !e.boss) continue;
+      castSkill(c.id);
+    }
+  }
+  // 敵の攻撃
+  if (!B.trial) {
+    B.enemyT -= dt;
+    if (B.enemyT <= 0) {
+      B.enemyT = e.boss ? 1.6 : 2.0;
+      let dmg = enemyAtk(S.floor) * (B.shieldT > 0 ? 1 - Math.min(0.85, 0.4 + 0.05 * S.chars.gald.sLv) : 1);
+      B.hp -= dmg; B.shake = Math.max(B.shake, e.boss ? 0.5 : 0.25);
+      B.texts.push({ x: 0.28, y: 0.55, t: 0, s: '-' + fmt(dmg), crit: false, col: '#ff8a9a' });
+      if (B.hp <= 0) { retreat('パーティが倒れた… 1つ上の階で鍛え直そう'); return; }
+    }
+    if (e.boss) { B.bossLeft -= dt; if (B.bossLeft <= 0) { retreat('時間切れ！ 強くなってから「ボスに挑む」'); return; } }
+  }
+}
+// タップ攻撃
+cv.addEventListener('pointerdown', ev => {
+  const e = B.enemy; if (!e || e.dying) return;
+  const r = cv.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width;
+  if (x < 0.5) return;
+  const crit = Math.random() < critRate();
+  dealDamage(Math.max(1, totalDps() * 0.25) * (crit ? critMul() : 1), { crit });
+  slashFx('#ffffff', 0.7); haptic('light');
+});
+
+// ===================== HUD =====================
+const skillsEl = $('skills');
+skillsEl.innerHTML = CHARS.map(c => `<button class="sk" id="sk-${c.id}" style="background-image:url(face_${c.id}.png);border-color:${c.color}" onclick="castSkill('${c.id}')"><div class="cd" id="skcd-${c.id}"></div><span class="lv">${c.act.name}</span></button>`).join('');
+function updateHud() {
+  $('hGold').textContent = fmt(S.gold); $('hStone').textContent = fmt(S.stones); $('hFloor').textContent = S.floor; $('hGlow').textContent = fmt(S.glow);
+  B.maxHp = partyMaxHP(); B.hp = Math.min(B.hp, B.maxHp);
+  $('hpBar').style.width = (100 * clamp(B.hp / B.maxHp, 0, 1)) + '%'; $('hpTxt').textContent = fmt(Math.max(0, B.hp)) + ' / ' + fmt(B.maxHp) + (B.shieldT > 0 ? ' 🛡' : '');
+  const e = B.enemy;
+  if (e) {
+    $('enName').textContent = B.trial ? '試練の石像' : `${e.name}${e.boss ? '' : `（${Math.min(S.kills + 1, KILLS_PER_FLOOR)}/${KILLS_PER_FLOOR}）`}`;
+    $('enBar').style.width = B.trial ? '100%' : (100 * clamp(e.hp / e.max, 0, 1)) + '%';
+    $('enHpTxt').textContent = B.trial ? '与えたダメージ ' + fmt(B.trial.dmg) : fmt(Math.max(0, e.hp));
+  }
+  const bt = $('bossTimer');
+  if (B.trial) { bt.style.display = 'block'; bt.textContent = `試練 残り ${Math.ceil(B.trial.left)} 秒`; }
+  else if (e && e.boss && B.bossLeft > 0) { bt.style.display = 'block'; bt.textContent = `ボス 残り ${Math.ceil(B.bossLeft)} 秒`; }
+  else bt.style.display = 'none';
+  $('bossBtn').style.display = (!S.auto && !B.trial) ? 'block' : 'none';
+  $('bossBtn').textContent = isBoss(S.floor + 1) ? '⚔ ボスに挑む' : '⚔ 先へ進む';
+  // 放置報酬
+  const sec = chestSecs(), cap = idleCapH() * 3600;
+  $('chestBar').style.width = (100 * sec / cap) + '%';
+  $('chestTxt').textContent = sec >= cap ? '満タン！' : Math.floor(sec / 3600) + '時間' + Math.floor(sec % 3600 / 60) + '分';
+  $('chestBtn').classList.toggle('full', sec >= cap * 0.5);
+  // スキル
+  CHARS.forEach(c => {
+    const el = $('sk-' + c.id); const lv = S.chars[c.id].lv;
+    el.style.display = lv > 0 ? 'block' : 'none';
+    const cd = B.cdT[c.id] || 0, p = cd / c.act.cd;
+    $('skcd-' + c.id).style.background = cd > 0 ? `conic-gradient(rgba(0,0,0,.65) ${p * 360}deg, rgba(0,0,0,0) 0)` : 'none';
+    el.classList.toggle('ready', cd <= 0 && !S.set.autoSkill);
+  });
+  // 研究完了
+  if (S.research.cur && Date.now() >= S.research.cur.end) finishResearch();
+  updateDots();
+  if (curPage === 'party' || curPage === 'weapon') refreshAffordable();
+  if (curPage === 'dive') refreshDiveLive();
+}
+$('bossBtn').onclick = () => { if (B.trial) return; S.auto = true; advanceFloor(); spawnEnemy(); resetPartyKeep(); renderAll(); };
+function resetPartyKeep() { B.hp = Math.max(B.hp, B.maxHp * 0.6); }
+$('chestBtn').onclick = openChest;
+
+// ===================== 放置報酬 =====================
+function openChest() {
+  const sec = chestSecs();
+  if (sec < 60) { toast('まだたまっていません（1分以上で受け取れます）'); return; }
+  const r = idleRates();
+  const g = r.gold * sec, st = Math.floor(r.stone * sec), evo = Math.floor(r.evo * sec + Math.random()), book = Math.floor(r.book * sec + Math.random() * 0.5);
+  S.gold += g; S.stones += st; S.mats.evo += evo; S.mats.book += book; S.chestT = Date.now();
+  dailyAdd('chests', 1);
+  openModal(`<h2>🎁 放置報酬</h2><p class="small">${Math.floor(sec / 3600)}時間${Math.floor(sec % 3600 / 60)}分ぶん（上限 ${idleCapH()}時間）</p>
+    <div class="gres">${giHtml('💰', 'ゴールド', fmt(g), 'SR')}${giHtml('💎', 'ダイブ石', '×' + st, 'SR')}${evo ? giHtml('💠', '進化石', '×' + evo, 'R') : ''}${book ? giHtml('📘', 'スキル書', '×' + book, 'R') : ''}</div>
+    <button class="btn" style="width:100%" onclick="closeModal()">受け取った！</button>`);
+  haptic('success'); save(); renderAll();
+}
+
+// ===================== 毎日 =====================
+const MISSIONS = [
+  { id: 'kills', name: '敵を300体倒す', need: 300 },
+  { id: 'pulls', name: 'ガチャを5回引く', need: 5 },
+  { id: 'ups', name: '強化を15回する', need: 15 },
+  { id: 'chests', name: '放置報酬を2回受け取る', need: 2 },
+];
+const LOGIN = [100, 100, 150, 150, 200, 200, 'w3'];
+function checkDaily() {
+  const d = today();
+  if (!S.daily || S.daily.date !== d) {
+    S.daily = { date: d, kills: 0, pulls: 0, ups: 0, chests: 0, claimed: [], all: false, trials: 3 };
+    if (S.login.last !== d) {
+      S.login.day = (S.login.day % 7) + 1; S.login.last = d;
+      const r = LOGIN[S.login.day - 1];
+      if (r === 'w3') { S.tickets.w += 3; S.stones += 300; setTimeout(() => toast(`ログイン${S.login.day}日目：武器チケット×3＋ダイブ石×300`), 800); }
+      else { S.stones += r; setTimeout(() => toast(`ログイン${S.login.day}日目：ダイブ石×${r}`), 800); }
+    }
+    if (curPage === 'mission' || curPage === 'dive') renderAll();
+  }
+}
+function dailyAdd(k, n) { if (S.daily) S.daily[k] = (S.daily[k] || 0) + n; }
+function claimMission(id) {
+  const m = MISSIONS.find(x => x.id === id); const d = S.daily;
+  if (!m || d.claimed.includes(id) || (d[id] || 0) < m.need) return;
+  d.claimed.push(id); S.stones += 50; toast('ダイブ石×50');
+  if (d.claimed.length === MISSIONS.length && !d.all) { d.all = true; S.stones += 150; setTimeout(() => toast('全部クリア！ ダイブ石×150'), 900); }
+  haptic('success'); save(); renderMission();
+}
+
+// ===================== 強化 =====================
+function buyCount() { return S.set.buy; }
+function levelUp(id) {
+  const st = S.chars[id]; let n = 0; const max = buyCount() === 0 ? 9999 : buyCount();
+  while (n < max) { const c = lvCost(id, st.lv); if (S.gold < c) break; S.gold -= c; st.lv++; n++; }
+  if (n) { dailyAdd('ups', 1); if (st.lv === n) toast(`${CH[id].name}が仲間になった！`); haptic('light'); resetPartyKeep2(); renderParty(); }
+  else toast('ゴールドが足りません');
+}
+function resetPartyKeep2() { const r = B.hp / Math.max(1, B.maxHp); B.maxHp = partyMaxHP(); B.hp = B.maxHp * r; }
+function costN(id) { const st = S.chars[id]; let L = st.lv, sum = 0, n = 0; const max = buyCount() === 0 ? 9999 : buyCount(); while (n < max) { const c = lvCost(id, L); if (buyCount() === 0 && sum + c > S.gold) break; sum += c; L++; n++; } return { sum, n }; }
+const AWK_COST = [10, 20, 40, 80, 160];
+function awaken(id) {
+  const st = S.chars[id]; if (st.awk >= 5) return; const need = AWK_COST[st.awk];
+  if (st.shards < need) { toast('欠片が足りません（仲間ガチャで集まります）'); return; }
+  st.shards -= need; st.awk++; dailyAdd('ups', 1); toast(`${CH[id].name} 覚醒★${st.awk}！`); haptic('success'); openCharModal(id);
+}
+const bookCost = l => 1 + Math.floor(l / 2);
+const skillGold = (l, id) => lvCost(id, Math.max(1, S.chars[id].lv)) * 2 * l;
+function skillUp(id, which) {
+  const st = S.chars[id]; const key = which === 'a' ? 'sLv' : 'pLv'; const l = st[key];
+  if (l >= 20) return;
+  const b = bookCost(l), g = skillGold(l, id);
+  if (S.mats.book < b || S.gold < g) { toast('スキル書かゴールドが足りません'); return; }
+  S.mats.book -= b; S.gold -= g; st[key]++; dailyAdd('ups', 1); haptic('light'); openCharModal(id);
+}
+function talent(id, k, d) {
+  const st = S.chars[id];
+  if (d > 0 && talentUsed(id) >= talentPts(id)) { toast('才能ポイントが足りません（10レベルごとに1）'); return; }
+  if (d < 0 && st.tal[k] <= 0) return;
+  st.tal[k] += d; openCharModal(id);
+}
+function talentReset(id) { S.chars[id].tal = { a: 0, h: 0, c: 0 }; openCharModal(id); }
+// 武器
+const wMaxLv = w => 10 + 10 * w.star;
+const wLvCost = (id) => { const w = S.weps[id]; return 40 * RAR[WP[id].rar].gold * Math.pow(1.13, w.lv - 1) * Math.pow(1.6, w.star - 1); };
+const wStarCost = w => ({ shards: w.star, evo: 5 * w.star });
+function wLevel(id) {
+  const w = S.weps[id]; if (w.lv >= wMaxLv(w)) { toast('レベル上限です。★進化で上限が上がります'); return; }
+  const c = wLvCost(id); if (S.gold < c) { toast('ゴールドが足りません'); return; }
+  S.gold -= c; w.lv++; dailyAdd('ups', 1); haptic('light'); renderWeapon();
+}
+function wStar(id) {
+  const w = S.weps[id]; if (w.star >= 6) return; const c = wStarCost(w);
+  if (w.shards < c.shards || S.mats.evo < c.evo) { toast(`同じ武器×${c.shards}と進化石×${c.evo}が必要です`); return; }
+  w.shards -= c.shards; S.mats.evo -= c.evo; w.star++; dailyAdd('ups', 1); toast(`${WP[id].name} ★${w.star}！`); haptic('success'); renderWeapon();
+}
+function wEquip(id) { S.chars[WP[id].ch].wep = id; resetPartyKeep2(); renderWeapon(); }
+
+// 研究
+const resCost = l => 200 * Math.pow(2.2, l) * Math.pow(1.12, Math.min(S.maxEver, 200) / 2);
+const resTime = l => 120 * Math.pow(1.6, l); // 秒
+function startResearch(id) {
+  if (S.research.cur) { toast('研究中です（1つずつ進みます）'); return; }
+  const r = RESEARCH.find(x => x.id === id); const l = S.research[id]; if (l >= r.max) return;
+  const c = resCost(l); if (S.gold < c) { toast('ゴールドが足りません'); return; }
+  S.gold -= c; S.research.cur = { id, end: Date.now() + resTime(l) * 1000 }; dailyAdd('ups', 1); save(); renderReborn();
+}
+function finishResearch() {
+  const cur = S.research.cur; if (!cur) return;
+  S.research[cur.id]++; S.research.cur = null;
+  toast(`${RESEARCH.find(x => x.id === cur.id).name} Lv${S.research[cur.id]} 完了！`); haptic('success'); save();
+  if (curPage === 'reborn') renderReborn();
+}
+function boostResearch() {
+  if (!S.research.cur || S.mats.boost <= 0) return;
+  S.mats.boost--; S.research.cur.end -= 30 * 60 * 1000; if (Date.now() >= S.research.cur.end) finishResearch(); else renderReborn();
+}
+// 転生
+const glowGain = () => S.maxRun < 30 ? 0 : Math.floor(Math.pow((S.maxRun - 25) / 5, 1.6));
+const relicCost = r => Math.ceil(r.base * Math.pow(1.35, relic(r.id)));
+function doReborn() {
+  const g = glowGain(); if (g <= 0) { toast('地下30階に到達すると転生できます'); return; }
+  const at = Math.floor(S.maxRun / 20);
+  S.glow += g; S.tickets.a += at; S.prestiges++;
+  CHARS.forEach((c, i) => { const st = S.chars[c.id]; st.lv = i === 0 ? 1 : 0; st.tal = { a: 0, h: 0, c: 0 }; });
+  S.gold = 0; S.floor = 1 + 5 * relic('boots'); S.maxRun = S.floor; S.kills = 0; S.auto = true;
+  closeModal(); resetParty(); spawnEnemy(); save();
+  openModal(`<h2>✨ 転生しました</h2><div class="gres">${giHtml('✨', '遺光', '×' + g, 'SSR')}${at ? giHtml('🎟', '仲間チケット', '×' + at, 'SR') : ''}</div><p class="small">遺光で「遺物」を強化すると、次の冒険はもっと速く深く進めます。武器・覚醒・スキル・研究はそのまま残ります。</p><button class="btn" style="width:100%" onclick="closeModal();showPage('reborn')">遺物を見る</button>`);
+  haptic('success');
+}
+function relicUp(id) {
+  const r = RELICS.find(x => x.id === id); if (r.max && relic(id) >= r.max) return;
+  const c = relicCost(r); if (S.glow < c) { toast('遺光が足りません'); return; }
+  S.glow -= c; S.relics[id] = relic(id) + 1; haptic('success'); resetPartyKeep2(); renderReborn();
+}
+
+// ===================== ガチャ =====================
+function wRates() {
+  const lvl = gachaLv();
+  const ssr = 3 + 0.2 * lvl, sr = 17 + 0.5 * lvl;
+  return { SSR: ssr, SR: sr, R: 100 - ssr - sr };
+}
+const gachaLv = () => Math.min(10, Math.floor(S.gacha.w.pulls / 30));
+const PITY = 50, EXCH = 100;
+const MAT_TABLE = [
+  { k: 'book1', name: 'スキル書', n: 1, w: 40, ic: '📘', rar: 'R' },
+  { k: 'evo3', name: '進化石', n: 3, w: 30, ic: '💠', rar: 'R' },
+  { k: 'book3', name: 'スキル書', n: 3, w: 10, ic: '📘', rar: 'SR' },
+  { k: 'boost', name: '研究短縮券（30分）', n: 1, w: 10, ic: '⏱', rar: 'SR' },
+  { k: 'evo10', name: '進化石', n: 10, w: 5, ic: '💠', rar: 'SSR' },
+  { k: 'goldbag', name: 'ゴールド袋（敵50体ぶん）', n: 1, w: 5, ic: '💰', rar: 'SSR' },
+];
+const ALLY_TABLE = [{ n: 1, w: 70, rar: 'R' }, { n: 3, w: 25, rar: 'SR' }, { n: 10, w: 5, rar: 'SSR' }];
+function pickW(table) { let s = table.reduce((a, b) => a + b.w, 0), r = Math.random() * s; for (const t of table) { if ((r -= t.w) < 0) return t; } return table[table.length - 1]; }
+function pay(type, n) {
+  const tk = S.tickets[type];
+  if (tk >= n) { S.tickets[type] -= n; return true; }
+  const need = (n - tk) * STONE_PER_PULL;
+  if (S.stones < need) return false;
+  S.tickets[type] = 0; S.stones -= need; return true;
+}
+function costLabel(type, n) { const tk = S.tickets[type]; if (tk >= n) return `🎫×${n}`; return (tk ? `🎫×${tk}＋` : '') + `💎${(n - tk) * STONE_PER_PULL}`; }
+function pull(type, n) {
+  if (!pay(type, n)) { toast('ダイブ石かチケットが足りません'); return; }
+  const res = [];
+  for (let i = 0; i < n; i++) {
+    if (type === 'w') {
+      const g = S.gacha.w; g.pulls++; g.pity++; g.pts++;
+      const rt = wRates(); let rar;
+      if (g.pity >= PITY) rar = 'SSR'; else { const r = Math.random() * 100; rar = r < rt.SSR ? 'SSR' : r < rt.SSR + rt.SR ? 'SR' : 'R'; }
+      if (rar === 'SSR') g.pity = 0;
+      const pool = WEAPONS.filter(w => w.rar === rar); const w = pool[Math.floor(Math.random() * pool.length)];
+      res.push(gainWeapon(w.id));
+    } else if (type === 'm') {
+      S.gacha.m.pulls++; const t = pickW(MAT_TABLE);
+      if (t.k.startsWith('book')) S.mats.book += t.n; else if (t.k.startsWith('evo')) S.mats.evo += t.n; else if (t.k === 'boost') S.mats.boost += 1; else S.gold += goldDrop(Math.max(1, S.floor)) * 50;
+      res.push({ ic: t.ic, name: t.name, sub: t.k === 'goldbag' ? fmt(goldDrop(Math.max(1, S.floor)) * 50) : '×' + t.n, rar: t.rar });
+    } else {
+      S.gacha.a.pulls++; const t = pickW(ALLY_TABLE); const c = CHARS[Math.floor(Math.random() * CHARS.length)];
+      S.chars[c.id].shards += t.n;
+      res.push({ face: c.id, name: c.name + 'の欠片', sub: '×' + t.n, rar: t.rar });
+    }
+  }
+  dailyAdd('pulls', n);
+  const best = res.some(r => r.rar === 'SSR');
+  openModal(`<h2>${type === 'w' ? '武器ガチャ' : type === 'm' ? '素材ガチャ' : '仲間ガチャ'} 結果</h2>
+    <div class="gres">${res.map((r, i) => `<div class="gi ${r.rar}" style="animation-delay:${i * 0.08}s">${r.face ? `<div class="face" style="width:34px;height:34px;border-radius:8px;background-image:url(face_${r.face}.png)"></div>` : `<div class="ic">${r.ic}</div>`}<div class="rar-${r.rar}">${r.name}</div><div class="tiny">${r.sub}</div></div>`).join('')}</div>
+    <div class="row"><button class="btn gray grow" onclick="closeModal()">とじる</button><button class="btn grow" onclick="pull('${type}',${n})">もう一度（${costLabel(type, n)}）</button></div>`);
+  haptic(best ? 'success' : 'light'); save(); renderGacha();
+}
+function gainWeapon(id) {
+  const w = WP[id]; const had = S.weps[id];
+  if (had) { had.shards++; return { ic: WICON[w.ch], name: w.name, sub: '重複→進化素材', rar: w.rar }; }
+  S.weps[id] = { lv: 1, star: 1, shards: 0 };
+  // より強い武器なら自動で装備
+  const cur = S.chars[w.ch].wep; if (RAR[WP[cur].rar].base < RAR[w.rar].base) S.chars[w.ch].wep = id;
+  return { ic: WICON[w.ch], name: w.name, sub: 'NEW！', rar: w.rar };
+}
+function exchange(id) {
+  if (S.gacha.w.pts < EXCH) { toast(`交換ポイントが${EXCH}必要です`); return; }
+  S.gacha.w.pts -= EXCH; const r = gainWeapon(id); closeModal();
+  openModal(`<h2>交換しました</h2><div class="gres">${giHtml(r.ic, r.name, r.sub, 'SSR')}</div><button class="btn" style="width:100%" onclick="closeModal()">OK</button>`);
+  save(); renderGacha();
+}
+function showExchange() {
+  openModal(`<h2>交換所（${S.gacha.w.pts} / ${EXCH}pt）</h2><p class="small">武器ガチャを1回引くごとに1pt。${EXCH}ptで好きなSSR武器と交換できます。</p>
+    <div class="list">${WEAPONS.filter(w => w.rar === 'SSR').map(w => `<div class="row"><span style="font-size:20px">${WICON[w.ch]}</span><div class="grow"><b class="rar-SSR">${w.name}</b><div class="tiny">${CH[w.ch].name}用 ${S.weps[w.id] ? '（所持中→進化素材になります）' : ''}</div></div><button class="btn sm" ${S.gacha.w.pts < EXCH ? 'disabled' : ''} onclick="exchange('${w.id}')">交換</button></div>`).join('')}</div>
+    <button class="btn gray" style="width:100%;margin-top:8px" onclick="closeModal()">とじる</button>`);
+}
+function showRates(type) {
+  let body = '';
+  if (type === 'w') {
+    const r = wRates();
+    body = `<p class="small">ガチャLv${gachaLv()}（武器ガチャを30回引くごとにLvが上がり、最大Lv10）。${PITY}回目までに必ずSSRが1つ出ます（天井）。</p>
+      <table class="rates"><tr><th>レアリティ</th><th>合計</th><th>1種類あたり</th></tr>
+      ${['SSR', 'SR', 'R'].map(k => `<tr><td class="rar-${k}">${k}</td><td>${r[k].toFixed(2)}%</td><td>${(r[k] / 5).toFixed(2)}%</td></tr>`).join('')}</table>
+      <p class="tiny">各レアリティには5人分（1人1種類）の武器が同じ確率で入っています。</p>
+      <table class="rates">${WEAPONS.map(w => `<tr><td class="rar-${w.rar}">${w.rar}</td><td>${w.name}（${CH[w.ch].name}）</td><td>${(r[w.rar] / 5).toFixed(2)}%</td></tr>`).join('')}</table>`;
+  } else if (type === 'm') {
+    const s = MAT_TABLE.reduce((a, b) => a + b.w, 0);
+    body = `<table class="rates"><tr><th>アイテム</th><th>確率</th></tr>${MAT_TABLE.map(t => `<tr><td>${t.ic} ${t.name} ×${t.n}</td><td>${(t.w / s * 100).toFixed(2)}%</td></tr>`).join('')}</table>`;
+  } else {
+    body = `<p class="small">5人のうち1人の欠片が出ます（各20%）。枚数の確率は次のとおりです。</p><table class="rates"><tr><th>枚数</th><th>確率</th></tr>${ALLY_TABLE.map(t => `<tr><td>×${t.n}</td><td>${t.w}%</td></tr>`).join('')}</table>
+      <p class="tiny">1人あたり：×1 14%／×3 5%／×10 1%</p>`;
+  }
+  openModal(`<h2>提供割合</h2>${body}<p class="tiny">このゲームのガチャは、ゲーム内で手に入るダイブ石とチケットだけで引けます（課金はありません）。</p><button class="btn gray" style="width:100%;margin-top:8px" onclick="closeModal()">とじる</button>`);
+}
+
+// ===================== 画面 =====================
+let curPage = 'dive';
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => showPage(b.dataset.p));
+function showPage(p) {
+  curPage = p;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'pg-' + p));
+  renderAll(); $('panel').scrollTop = 0;
+}
+function renderAll() { ({ dive: renderDive, party: renderParty, weapon: renderWeapon, gacha: renderGacha, reborn: renderReborn, mission: renderMission })[curPage](); }
+function giHtml(ic, name, sub, rar) { return `<div class="gi ${rar}"><div class="ic">${ic}</div><div>${name}</div><div class="tiny">${sub}</div></div>`; }
+function openModal(html) { $('modalBox').innerHTML = html; $('modal').classList.add('on'); }
+function closeModal() { $('modal').classList.remove('on'); renderAll(); }
+$('modal').addEventListener('pointerdown', ev => { if (ev.target.id === 'modal') closeModal(); });
+let toastT = 0;
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+function renderDive() {
+  const d = S.daily || { trials: 0 };
+  const r = idleRates();
+  $('pg-dive').innerHTML = `
+  <div class="card"><h3>いまの冒険</h3>
+    <div class="row"><div class="grow"><div class="big">地下 ${S.floor} 階</div><div class="small">今回の最深 ${S.maxRun} 階 ／ 最高記録 ${S.maxEver} 階</div></div>
+    <button class="btn ${S.auto ? 'gray' : ''} sm" onclick="toggleAuto()">${S.auto ? '自動で進む：ON' : '自動で進む：OFF'}</button></div>
+    <div class="small" style="margin-top:6px">パーティの攻撃力（毎秒）：<b style="color:#fff" id="liveDps">${fmt(totalDps())}</b>　会心率 ${Math.round(critRate() * 100)}%</div>
+    <div class="tiny" style="margin-top:4px">敵を${KILLS_PER_FLOOR}体倒すと次の階へ。10階ごとにボス（制限時間${bossTime()}秒）。負けると1つ上の階に戻って修行します。画面の右側（敵のあたり）をタップすると追加攻撃できます。</div>
+  </div>
+  <div class="card"><h3>🎁 放置報酬（上限 ${idleCapH()}時間）</h3>
+    <div class="small">1時間あたり：💰${fmt(r.gold * 3600)}　💎${fmt(r.stone * 3600)}　💠${fmtS(r.evo * 3600)}　📘${fmtS(r.book * 3600)}</div>
+    <div class="row" style="margin-top:6px"><div class="grow small" id="liveChest"></div><button class="btn" onclick="openChest()">受け取る</button></div>
+  </div>
+  <div class="card"><h3>⚔ 日替わり試練（残り ${d.trials} 回）</h3>
+    <div class="small">30秒で与えたダメージに応じて<b>素材チケット</b>がもらえます。今日のおまけ：${dayBonusText()}</div>
+    <button class="btn blue" style="width:100%;margin-top:6px" ${d.trials > 0 && !B.trial ? '' : 'disabled'} onclick="startTrial()">${B.trial ? '試練中…' : '試練に挑む'}</button>
+  </div>
+  <div class="card"><h3>強くなるコツ</h3><div class="small">
+    ・<b>仲間</b>：ゴールドでレベル上げ。10レベルごとに才能ポイント<br>
+    ・<b>武器</b>：ガチャで集めて強化・★進化<br>
+    ・<b>転生</b>：地下30階から。遺光で遺物を強化すると、次はもっと深く潜れます<br>
+    ・<b>研究</b>：アプリを閉じていても進みます</div></div>`;
+  refreshDiveLive();
+}
+function refreshDiveLive() { const el = $('liveChest'); if (el) { const s = chestSecs(); el.textContent = `たまっている時間：${Math.floor(s / 3600)}時間${Math.floor(s % 3600 / 60)}分`; } const d = $('liveDps'); if (d) d.textContent = fmt(totalDps()); }
+function dayBonusText() { const wd = new Date().getDay(); return wd === 0 ? '進化石×5＋スキル書×2（日曜）' : wd % 2 === 1 ? '進化石×5' : 'スキル書×2'; }
+function toggleAuto() { S.auto = !S.auto; renderDive(); }
+
+function renderParty() {
+  const b = S.set.buy;
+  $('pg-party').innerHTML = `
+  <div class="row" style="margin-top:8px"><div class="small grow">💰 ${fmt(S.gold)}　📘${S.mats.book}</div>
+    <div class="seg" style="width:170px">${[1, 10, 0].map(v => `<button class="${b === v ? 'on' : ''}" onclick="S.set.buy=${v};renderParty()">${v ? '×' + v : 'MAX'}</button>`).join('')}</div></div>
+  ${CHARS.map(c => {
+    const st = S.chars[c.id]; const cn = costN(c.id);
+    return `<div class="card"><div class="row">
+      <div class="face" style="background-image:url(face_${c.id}.png);border-color:${c.color}" onclick="openCharModal('${c.id}')"></div>
+      <div class="grow" onclick="openCharModal('${c.id}')"><b>${c.name}</b> <span class="tiny">${c.role}</span> <span class="stars">${'★'.repeat(st.awk)}</span>
+        <div class="small">${st.lv > 0 ? `Lv ${st.lv}　攻撃 ${fmt(charAtk(c.id))}/秒` : 'まだ仲間になっていません'}</div>
+        <div class="tiny">${WICON[c.id]} ${WP[st.wep].name}　${talentPts(c.id) > talentUsed(c.id) ? '<b style="color:var(--green)">才能ポイントあり！</b>' : '詳細はタップ'}</div></div>
+      <button class="btn sm lvbtn" data-id="${c.id}" ${cn.n === 0 || S.gold < cn.sum ? 'disabled' : ''} onclick="levelUp('${c.id}')">${st.lv > 0 ? 'Lv+' + cn.n : '仲間にする'}<br><span style="font-size:11px">💰${fmt(cn.sum)}</span></button>
+    </div></div>`;
+  }).join('')}`;
+}
+function refreshAffordable() {
+  document.querySelectorAll('.lvbtn').forEach(el => { const id = el.dataset.id; const cn = costN(id); el.disabled = cn.n === 0 || S.gold < cn.sum; el.innerHTML = `${S.chars[id].lv > 0 ? 'Lv+' + cn.n : '仲間にする'}<br><span style="font-size:11px">💰${fmt(cn.sum)}</span>`; });
+  document.querySelectorAll('.wlv').forEach(el => { el.disabled = S.gold < wLvCost(el.dataset.id); });
+}
+function openCharModal(id) {
+  const c = CH[id], st = S.chars[id];
+  const tp = talentPts(id), tu = talentUsed(id);
+  const awkNeed = st.awk < 5 ? AWK_COST[st.awk] : 0;
+  const skRow = (which, sk, l) => `<div class="row"><div class="grow"><b>${which === 'a' ? '⚡' : '🔹'} ${sk.name}</b> <span class="tiny">Lv${l}${which === 'a' ? `・${sk.cd}秒ごと` : ''}</span><div class="tiny">${sk.desc(l)}</div></div>
+    <button class="btn sm pur" ${l >= 20 ? 'disabled' : ''} onclick="skillUp('${id}','${which}')">${l >= 20 ? 'MAX' : `📘${bookCost(l)}<br><span style="font-size:10px">💰${fmt(skillGold(l, id))}</span>`}</button></div>`;
+  openModal(`<div class="row"><img src="ch_${id}.png" style="height:150px"><div class="grow"><h2 style="margin-bottom:2px">${c.name}</h2><div class="small">${c.role}　Lv ${st.lv}</div><div class="stars" style="font-size:15px">${'★'.repeat(st.awk)}${'☆'.repeat(5 - st.awk)}</div>
+    <div class="small">攻撃 ${fmt(charAtk(id))}/秒</div></div></div>
+    <div class="card"><h3>覚醒（欠片 ${st.shards}${awkNeed ? ' / ' + awkNeed : ''}）</h3><div class="row"><div class="grow tiny">★1つごとに攻撃力とHP +50%。欠片は仲間ガチャで集まります。</div>
+      <button class="btn sm" ${st.awk >= 5 || st.shards < awkNeed ? 'disabled' : ''} onclick="awaken('${id}')">${st.awk >= 5 ? 'MAX' : '覚醒'}</button></div></div>
+    <div class="card"><h3>スキル（スキル書 ${S.mats.book}）</h3><div class="list"><div>${skRow('a', c.act, st.sLv)}</div><div>${skRow('p', c.pas, st.pLv)}</div></div></div>
+    <div class="card"><h3>才能（ポイント ${tp - tu} / ${tp}）</h3><div class="tiny">10レベルごとに1ポイント。振り直しは無料（転生でリセット）。</div>
+      <div class="list">${[['a', '攻撃の才', '攻撃力 +10%'], ['h', '体力の才', 'HP +10%'], ['c', '会心の才', 'パーティの会心率 +1%']].map(([k, n, d]) => `<div class="row"><div class="grow"><b>${n}</b> <span class="tiny">${st.tal[k]}段階：${d}／1段階</span></div><button class="btn sm gray" onclick="talent('${id}','${k}',-1)">－</button><button class="btn sm" onclick="talent('${id}','${k}',1)">＋</button></div>`).join('')}</div>
+      <button class="btn sm gray" style="margin-top:6px" onclick="talentReset('${id}')">振り直す</button></div>
+    <button class="btn gray" style="width:100%" onclick="closeModal()">とじる</button>`);
+}
+
+function renderWeapon() {
+  $('pg-weapon').innerHTML = `<div class="small" style="margin-top:8px">💰 ${fmt(S.gold)}　💠進化石 ${S.mats.evo}</div>` + CHARS.map(c => {
+    const owned = WEAPONS.filter(w => w.ch === c.id && S.weps[w.id]);
+    return `<div class="card"><div class="row" style="margin-bottom:4px"><div class="face" style="width:36px;height:36px;border-radius:9px;background-image:url(face_${c.id}.png)"></div><b class="grow">${c.name}の武器</b><span class="tiny">武器倍率 ×${weaponMul(c.id).toFixed(2)}</span></div>
+      <div class="list">${owned.map(w => {
+        const s = S.weps[w.id]; const eq = S.chars[c.id].wep === w.id; const sc = wStarCost(s);
+        return `<div><div class="row"><span style="font-size:20px">${WICON[c.id]}</span><div class="grow"><span class="tag ${w.rar}">${w.rar}</span> <b class="rar-${w.rar}">${w.name}</b> ${eq ? '<span class="tag" style="background:var(--green);color:#063">装備中</span>' : ''}
+          <div class="tiny"><span class="stars">${'★'.repeat(s.star)}</span> Lv ${s.lv}/${wMaxLv(s)}　同じ武器 ${s.shards}</div></div>
+          ${eq ? '' : `<button class="btn sm gray" onclick="wEquip('${w.id}')">装備</button>`}</div>
+          <div class="row" style="margin-top:5px"><button class="btn sm grow wlv" data-id="${w.id}" ${s.lv >= wMaxLv(s) || S.gold < wLvCost(w.id) ? 'disabled' : ''} onclick="wLevel('${w.id}')">${s.lv >= wMaxLv(s) ? 'Lv上限' : `強化 💰${fmt(wLvCost(w.id))}`}</button>
+          <button class="btn sm pur grow" ${s.star >= 6 || s.shards < sc.shards || S.mats.evo < sc.evo ? 'disabled' : ''} onclick="wStar('${w.id}')">${s.star >= 6 ? '★MAX' : `★進化 同じ武器${sc.shards}・💠${sc.evo}`}</button></div></div>`;
+      }).join('')}</div></div>`;
+  }).join('') + `<p class="tiny">武器は武器ガチャで手に入ります。同じ武器が出ると★進化の素材になります。</p>`;
+}
+
+function renderGacha() {
+  const g = S.gacha.w;
+  const bn = (type, cls, title, desc, extra) => `<div class="banner ${cls}"><div class="row"><h4 class="grow">${title}</h4><button class="btn sm gray" onclick="showRates('${type}')">提供割合</button></div>
+    <div class="tiny" style="margin:4px 0 8px">${desc}</div>${extra || ''}
+    <div class="row"><span class="small">🎫×${S.tickets[type]}</span><span class="grow"></span>
+    <button class="btn sm" onclick="pull('${type}',1)">1回<br><span style="font-size:10px">${costLabel(type, 1)}</span></button>
+    <button class="btn sm" onclick="pull('${type}',10)">10回<br><span style="font-size:10px">${costLabel(type, 10)}</span></button></div></div>`;
+  $('pg-gacha').innerHTML = `<div class="card"><div class="row"><div class="grow"><b>💎 ダイブ石 ${fmt(S.stones)}</b><div class="tiny">1回 = 💎${STONE_PER_PULL} またはそのガチャのチケット1枚（チケットを先に使います）</div></div></div></div>
+  ${bn('w', 'w', '⚔️ 武器ガチャ', 'R〜SSRの武器が出ます。同じ武器は★進化の素材に。', `<div class="small">ガチャLv ${gachaLv()}　天井まであと <b style="color:#fff">${PITY - g.pity}</b> 回　交換pt <b style="color:#fff">${g.pts}</b> <button class="btn sm blue" style="padding:3px 7px" onclick="showExchange()">交換所</button></div><div style="height:6px"></div>`)}
+  ${bn('m', 'm', '📘 素材ガチャ', 'スキル書・進化石・研究短縮券・ゴールド袋が出ます。チケットは日替わり試練でもらえます。')}
+  ${bn('a', 'a', '🧑‍🤝‍🧑 仲間ガチャ', '仲間の「欠片」が出ます。欠片で覚醒すると大きく強くなります。チケットは転生や階層到達でもらえます。')}
+  <div class="card"><h3>無料でもらえる場所</h3><div class="tiny">💎ダイブ石：放置報酬・毎日の任務・ログイン・10階ごとの到達報酬<br>🎫武器チケット：ボスの初回撃破（×2）・ログイン7日目<br>🎫素材チケット：日替わり試練<br>🎫仲間チケット：転生・25階ごとの到達報酬</div></div>`;
+}
+
+function renderReborn() {
+  const cur = S.research.cur;
+  const g = glowGain();
+  $('pg-reborn').innerHTML = `
+  <div class="card"><h3>✨ 転生</h3>
+    <div class="small">今回の最深 ${S.maxRun} 階 → もらえる遺光 <b style="color:var(--purple);font-size:16px">${g}</b>${S.maxRun >= 20 ? `　仲間チケット ${Math.floor(S.maxRun / 20)}` : ''}</div>
+    <div class="tiny" style="margin:4px 0 6px">仲間のレベル・ゴールド・階層が最初に戻るかわりに、遺光がもらえます。武器・覚醒・スキル・研究・遺物は残ります。深く潜ってから転生するほど遺光が多くなります（地下30階から）。</div>
+    <button class="btn pur" style="width:100%" ${g > 0 ? '' : 'disabled'} onclick="confirmReborn()">${g > 0 ? `転生する（遺光 +${g}）` : '地下30階から転生できます'}</button></div>
+  <div class="card"><h3>遺物（✨遺光 ${fmt(S.glow)}）</h3><div class="list">${RELICS.map(r => { const l = relic(r.id), mx = r.max && l >= r.max; return `<div class="row"><div class="grow"><b>${r.name}</b> <span class="tiny">Lv${l}${r.max ? '/' + r.max : ''}</span><div class="tiny">${r.desc(l)} → <span style="color:var(--green)">${r.desc(l + 1)}</span></div></div><button class="btn sm pur" ${mx || S.glow < relicCost(r) ? 'disabled' : ''} onclick="relicUp('${r.id}')">${mx ? 'MAX' : '✨' + relicCost(r)}</button></div>`; }).join('')}</div></div>
+  <div class="card"><h3>🔬 研究所（アプリを閉じていても進みます）</h3>
+    ${cur ? `<div class="small">研究中：<b>${RESEARCH.find(x => x.id === cur.id).name}</b> 残り ${fmtTime((cur.end - Date.now()) / 1000)}</div><button class="btn sm blue" style="margin:6px 0" ${S.mats.boost > 0 ? '' : 'disabled'} onclick="boostResearch()">⏱ 短縮券を使う（30分短縮・所持${S.mats.boost}）</button>` : '<div class="small">研究できます</div>'}
+    <div class="list">${RESEARCH.map(r => { const l = S.research[r.id]; const mx = l >= r.max; return `<div class="row"><div class="grow"><b>${r.name}</b> <span class="tiny">Lv${l}</span><div class="tiny">${r.desc(l)} → <span style="color:var(--green)">${r.desc(l + 1)}</span>　時間 ${fmtTime(resTime(l))}</div></div><button class="btn sm blue" ${mx || cur || S.gold < resCost(l) ? 'disabled' : ''} onclick="startResearch('${r.id}')">${mx ? 'MAX' : '💰' + fmt(resCost(l))}</button></div>`; }).join('')}</div></div>`;
+}
+function fmtTime(s) { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return h ? `${h}時間${m}分` : m ? `${m}分${ss}秒` : `${ss}秒`; }
+function confirmReborn() {
+  openModal(`<h2>転生しますか？</h2><p class="small">遺光 <b style="color:var(--purple)">+${glowGain()}</b> を受け取り、地下${1 + 5 * relic('boots')}階からやり直します。仲間のレベルとゴールドは0に戻ります。</p>
+    <div class="row"><button class="btn gray grow" onclick="closeModal()">やめる</button><button class="btn pur grow" onclick="doReborn()">転生する</button></div>`);
+}
+
+function renderMission() {
+  const d = S.daily;
+  $('pg-mission').innerHTML = `
+  <div class="card"><h3>📜 毎日の任務（毎日0時に更新）</h3><div class="list">${MISSIONS.map(m => { const v = Math.min(m.need, d[m.id] || 0), done = d.claimed.includes(m.id); return `<div class="mission"><div class="grow"><b>${m.name}</b><div class="bar"><i style="width:${100 * v / m.need}%;background:linear-gradient(90deg,#79e0ff,#b3f0ff)"></i></div><div class="tiny">${v} / ${m.need}　報酬 💎50</div></div>${done ? '<span class="chk">受取済</span>' : `<button class="btn sm" ${v < m.need ? 'disabled' : ''} onclick="claimMission('${m.id}')">受け取る</button>`}</div>`; }).join('')}</div>
+    <div class="tiny" style="margin-top:6px">${d.all ? '✅ 全部クリアのボーナス 💎150 受取済' : '全部クリアでボーナス 💎150'}</div></div>
+  <div class="card"><h3>📅 ログインボーナス（${S.login.day}日目）</h3><div class="row" style="gap:4px">${LOGIN.map((r, i) => `<div style="flex:1;text-align:center;padding:5px 0;border-radius:8px;font-size:10px;background:${i < S.login.day ? 'rgba(124,240,168,.18)' : 'rgba(255,255,255,.06)'}"><div>${i + 1}日</div><div>${r === 'w3' ? '🎫×3' : '💎' + r}</div></div>`).join('')}</div></div>
+  <div class="card"><h3>🏆 到達報酬</h3><div class="tiny">次の到達報酬：地下${S.ach.f10 + 10}階 → 💎100 ／ 地下${S.ach.f25 + 25}階 → 仲間チケット×3<br>ボス初撃破：次は地下${Math.max(10, S.ach.boss + 10)}階 → 武器チケット×2</div></div>
+  <div class="card"><h3>記録</h3><div class="tiny">倒した敵 ${fmt(S.stats.kills)}体　転生 ${S.prestiges}回　最高記録 地下${S.maxEver}階　ガチャ 武器${S.gacha.w.pulls}回・素材${S.gacha.m.pulls}回・仲間${S.gacha.a.pulls}回</div></div>`;
+}
+function updateDots() {
+  const d = S.daily;
+  $('dotMission').classList.toggle('on', !!d && MISSIONS.some(m => !d.claimed.includes(m.id) && (d[m.id] || 0) >= m.need));
+  $('dotGacha').classList.toggle('on', S.tickets.w + S.tickets.m + S.tickets.a > 0 || S.stones >= 1000);
+}
+
+// ===================== 起動 =====================
+load(); checkDaily();
+// オフライン中に研究が終わっていたら反映
+if (S.research.cur && Date.now() >= S.research.cur.end) finishResearch();
+resize(); resetParty(); spawnEnemy(); renderAll(); updateHud();
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { checkDaily(); last = performance.now(); } });
+if (chestSecs() > 600) setTimeout(() => toast('🎁 放置報酬がたまっています！'), 1200);
+requestAnimationFrame(t => { last = t; tick(t); });
+</script>
+</body>
+</html>
