@@ -29,7 +29,8 @@
 ## 画像
 - `ch_*.png`：キャラの立ち絵（ChatGPT で作成した画像の白背景を切り抜き）
 - `face_*.png`：顔アイコン
-- `en_*.png`：敵の画像（ChatGPT で作成）。画像がない種類の敵はプログラムで描いています
+- `en_*.png`：敵5種の画像（ChatGPT で作成）
+- `wp_*_ssr.png`：SSR武器5種のアイコン（ChatGPT で作成。光のにじみを残して切り抜き）。R・SR武器は絵文字
 
 ## ビルド
 `.github/workflows/shinendivers-release.yml`（main に push すると TestFlight へアップロード）。Bundle ID は `com.yosiken0421.shinendivers`。

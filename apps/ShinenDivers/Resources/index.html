@@ -169,7 +169,7 @@ const WEAPONS = [
 const WP = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
 const WICON = { rain:'🗡', milfy:'🪄', kai:'🏹', gald:'🛡', noel:'🔱' };
 // ChatGPT で作った武器アイコン（無い武器は絵文字）
-const WIMG = new Set(['w_rain_ssr', 'w_milfy_ssr', 'w_kai_ssr', 'w_gald_ssr']);
+const WIMG = new Set(['w_rain_ssr', 'w_milfy_ssr', 'w_kai_ssr', 'w_gald_ssr', 'w_noel_ssr']);
 function wIcon(id, px) { return WIMG.has(id) ? `<img src="wp_${id.slice(2)}.png" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle">` : `<span style="font-size:${Math.round(px * 0.7)}px">${WICON[WP[id].ch]}</span>`; }
 const RELICS = [
   { id:'emblem',  name:'勇者の紋章',   base:1, desc:l=>`全員の攻撃力 +${25*l}%` },
