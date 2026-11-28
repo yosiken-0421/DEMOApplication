@@ -187,6 +187,8 @@ const ENEMY_KINDS = [
   { name:'スライム', shape:'slime' }, { name:'コウモリ', shape:'bat' }, { name:'ゴーレム', shape:'golem' },
   { name:'ゴースト', shape:'ghost' }, { name:'キノコ', shape:'shroom' },
 ];
+// ChatGPT で作った敵の画像（無い種類はプログラムで描く）
+const ENEMY_IMG = {}; ['slime'].forEach(k => { const i = new Image(); i.src = 'en_' + k + '.png'; ENEMY_IMG[k] = i; });
 const KILLS_PER_FLOOR = 8;
 const STONE_PER_PULL = 100;
 
@@ -500,6 +502,18 @@ function drawEnemy(now) {
   const flash = e.hit > 0.5;
   cx.fillStyle = flash ? '#fff' : body; cx.strokeStyle = dark; cx.lineWidth = 3;
   const sh = e.kind.shape;
+  const eimg = ENEMY_IMG[sh];
+  if (eimg && eimg.complete && eimg.naturalWidth) {
+    // 画像の敵：ぷるぷる伸び縮みさせて描く
+    const sq = Math.sin(now / 260) * 0.05;
+    const w = size * 2.3 * (1 + sq), h = size * 2.3 * eimg.naturalHeight / eimg.naturalWidth * (1 - sq);
+    const top = size * 0.88 - h;
+    cx.drawImage(eimg, -w / 2, top, w, h);
+    if (e.hit > 0) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = alpha * e.hit * 0.7; cx.drawImage(eimg, -w / 2, top, w, h); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = alpha; }
+    if (e.boss) drawCrown(0, top + h * 0.12, size);
+    cx.restore();
+    return;
+  }
   if (sh === 'slime') {
     const sq = 1 + Math.sin(now / 250) * 0.06;
     cx.beginPath(); cx.moveTo(-size, size * 0.6); cx.bezierCurveTo(-size * 1.05, -size * 0.2 * sq, -size * 0.4, -size * 0.95 * sq, 0, -size * 0.95 * sq); cx.bezierCurveTo(size * 0.4, -size * 0.95 * sq, size * 1.05, -size * 0.2 * sq, size, size * 0.6); cx.closePath(); cx.fill(); cx.stroke();
@@ -533,12 +547,16 @@ function drawEnemy(now) {
     cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(sd * size * 0.26, ey, size * 0.16, size * 0.2 * blink, 0, 0, 6.28); cx.fill();
     cx.fillStyle = e.boss ? '#ff3355' : '#1a1030'; cx.beginPath(); cx.ellipse(sd * size * 0.24 - size * 0.04, ey + size * 0.02, size * 0.08, size * 0.11 * blink, 0, 0, 6.28); cx.fill();
   }
-  if (e.boss) {
-    cx.fillStyle = '#ffd36b'; cx.strokeStyle = '#8a5a10'; cx.lineWidth = 2;
-    const cy0 = sh === 'shroom' ? -size * 0.85 : sh === 'golem' ? -size * 0.7 : -size * 0.95;
-    cx.beginPath(); cx.moveTo(-size * 0.4, cy0); cx.lineTo(-size * 0.45, cy0 - size * 0.4); cx.lineTo(-size * 0.2, cy0 - size * 0.2); cx.lineTo(0, cy0 - size * 0.5); cx.lineTo(size * 0.2, cy0 - size * 0.2); cx.lineTo(size * 0.45, cy0 - size * 0.4); cx.lineTo(size * 0.4, cy0); cx.closePath(); cx.fill(); cx.stroke();
-  }
+  if (e.boss) drawCrown(0, sh === 'shroom' ? -size * 0.85 : sh === 'golem' ? -size * 0.7 : -size * 0.95, size);
   cx.restore();
+}
+function drawCrown(x0, cy0, size) {
+  {
+    cx.fillStyle = '#ffd36b'; cx.strokeStyle = '#8a5a10'; cx.lineWidth = 2;
+    cx.save(); cx.translate(x0, 0);
+    cx.beginPath(); cx.moveTo(-size * 0.4, cy0); cx.lineTo(-size * 0.45, cy0 - size * 0.4); cx.lineTo(-size * 0.2, cy0 - size * 0.2); cx.lineTo(0, cy0 - size * 0.5); cx.lineTo(size * 0.2, cy0 - size * 0.2); cx.lineTo(size * 0.45, cy0 - size * 0.4); cx.lineTo(size * 0.4, cy0); cx.closePath(); cx.fill(); cx.stroke();
+    cx.restore();
+  }
 }
 function drawFx(dt) {
   // 飛び道具

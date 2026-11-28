@@ -29,7 +29,7 @@
 ## 画像
 - `ch_*.png`：キャラの立ち絵（ChatGPT で作成した画像の白背景を切り抜き）
 - `face_*.png`：顔アイコン
-- 敵はいまはプログラムで描いています（後で画像に差し替え予定）
+- `en_*.png`：敵の画像（ChatGPT で作成）。画像がない種類の敵はプログラムで描いています
 
 ## ビルド
 `.github/workflows/shinendivers-release.yml`（main に push すると TestFlight へアップロード）。Bundle ID は `com.yosiken0421.shinendivers`。
