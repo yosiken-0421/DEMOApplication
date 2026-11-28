@@ -188,7 +188,7 @@ const ENEMY_KINDS = [
   { name:'ゴースト', shape:'ghost' }, { name:'キノコ', shape:'shroom' },
 ];
 // ChatGPT で作った敵の画像（無い種類はプログラムで描く）
-const ENEMY_IMG = {}; ['slime', 'bat', 'golem'].forEach(k => { const i = new Image(); i.src = 'en_' + k + '.png'; ENEMY_IMG[k] = i; });
+const ENEMY_IMG = {}; ['slime', 'bat', 'golem', 'ghost'].forEach(k => { const i = new Image(); i.src = 'en_' + k + '.png'; ENEMY_IMG[k] = i; });
 const KILLS_PER_FLOOR = 8;
 const STONE_PER_PULL = 100;
 
@@ -338,7 +338,7 @@ function killEnemy() {
     B.bossLeft = 0;
   }
   S.kills++;
-  setTimeout(nextEnemy, e.boss ? 900 : 420);
+  setTimeout(() => { if (B.enemy === e) nextEnemy(); }, e.boss ? 900 : 420); // 途中で敵が入れ替わっていたら何もしない
 }
 function nextEnemy() {
   if (B.trial) return;
@@ -505,7 +505,7 @@ function drawEnemy(now) {
   const eimg = ENEMY_IMG[sh];
   if (eimg && eimg.complete && eimg.naturalWidth) {
     // 画像の敵：ぷるぷる伸び縮みさせて描く
-    const fly = sh === 'bat';
+    const fly = sh === 'bat' || sh === 'ghost';
     const sq = fly ? 0 : Math.sin(now / 260) * 0.05;
     const flap = fly ? Math.sin(now / 110) * 0.07 : 0;
     const tall = eimg.naturalHeight > eimg.naturalWidth * 0.9; // 縦長の敵（ゴーレムなど）は高さで合わせる
@@ -514,7 +514,7 @@ function drawEnemy(now) {
     let w, h;
     if (tall) { h = size * 2.6 * (1 + breath) * (e.boss ? 0.78 : 1); w = h * eimg.naturalWidth / eimg.naturalHeight; }
     else { w = size * bw * (1 + sq); h = size * bw * eimg.naturalHeight / eimg.naturalWidth * (1 - sq - flap); }
-    const top = (fly ? size * 0.2 + Math.sin(now / 300) * size * 0.12 : size * 0.88) - h;
+    const top = (fly ? (tall ? size * 0.6 : size * 0.2) + Math.sin(now / 300) * size * 0.12 : size * 0.88) - h;
     cx.drawImage(eimg, -w / 2, top, w, h);
     if (e.hit > 0) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = alpha * e.hit * 0.7; cx.drawImage(eimg, -w / 2, top, w, h); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = alpha; }
     if (e.boss) drawCrown(0, top + h * 0.12, size);
