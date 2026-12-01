@@ -30,6 +30,8 @@ struct Candidate: Hashable, Identifiable {
     let year: Int?
     let hit: HitSong?
     var song: Song?
+    /// ヒット曲リストにない曲の Apple の trackId（テーマで選んだ曲など）
+    var trackId: Int? = nil
 
     var isHit: Bool { hit != nil }
 }
@@ -81,6 +83,8 @@ enum SongProvider {
     // MARK: 曲の山を作る
 
     static func makePlan(settings: QuizSettings) async throws -> QuizPlan {
+        if let target = settings.search, case .theme = target { return try await searchPlan(target, settings: settings) }
+        if let target = settings.search, case .work = target { return try await searchPlan(target, settings: settings) }
         let plan: QuizPlan
         switch settings.source {
         case .library:
@@ -105,6 +109,63 @@ enum SongProvider {
             .prefix(300)
             .map { h in Candidate(id: "hit-" + h.key, title: h.t, artist: h.artist, year: h.year, hit: h, song: nil) }
         return p
+    }
+
+    /// 検索欄で選んだテーマ・作品から出題する
+    static func searchPlan(_ target: SearchTarget, settings: QuizSettings) async throws -> QuizPlan {
+        var (famous, minor) = QuizSearch.candidates(target, settings: settings)
+        switch settings.source {
+        case .library:
+            guard await requestLibraryAccess() else { throw SongProviderError.libraryDenied }
+            // ライブラリに入っている曲だけ
+            let items = MPMediaQuery.songs().items ?? []
+            var byKey: [String: MPMediaItem] = [:]
+            for item in items where item.mediaType.contains(.music) {
+                guard let t = item.title else { continue }
+                byKey[TextMatch.core(t) + "|" + TextMatch.primaryArtist(item.artist ?? "")] = item
+            }
+            var cache = libraryItems
+            func toLibrary(_ list: [Candidate]) -> [Candidate] {
+                list.compactMap { c in
+                    guard let item = byKey[TextMatch.core(c.title) + "|" + TextMatch.primaryArtist(c.artist)] else { return nil }
+                    let pid = item.persistentID
+                    cache[pid] = item
+                    var c2 = c
+                    c2.song = Song(id: "lib-\(pid)", title: item.title ?? c.title, artist: item.artist ?? c.artist, year: c.year,
+                                   genreName: item.genre, trackCount: nil, storeID: nil, previewURL: nil, storeURL: nil,
+                                   artworkURL: nil, libraryID: pid,
+                                   durationSeconds: item.playbackDuration > 0 ? item.playbackDuration : nil, albumName: item.albumTitle)
+                    return c2
+                }
+            }
+            famous = toLibrary(famous)
+            minor = toLibrary(minor)
+            libraryItems = cache
+        case .appleMusic:
+            guard await canPlayAppleMusicCatalog() else { throw SongProviderError.appleMusicUnavailable }
+        case .preview:
+            break
+        }
+        // 年代を選んでいるときは、その年代の曲だけ（足りなければ年代は気にしない）
+        var note: String? = nil
+        if let r = settings.era.years {
+            let f = famous.filter { $0.year.map { r.contains($0) } ?? false }
+            let m = minor.filter { $0.year.map { r.contains($0) } ?? false }
+            if f.count + m.count >= needed(settings) { famous = f; minor = m }
+            else { note = "この年代の「\(target.title)」の曲が少ないため、全年代から出題します" }
+        }
+        var plan = QuizPlan(famous: settings.fame == .minor ? [] : famous,
+                            minor: settings.fame == .famous ? [] : minor, years: nil, note: note)
+        if plan.total < 4 && settings.fame != .mix {
+            plan = QuizPlan(famous: famous, minor: minor, years: nil, note: note)
+        }
+        let usable = plan.total
+        if usable < 4 { throw SongProviderError.notEnoughSongs(found: usable) }
+        // 選択肢（ハズレ）は同じテーマの曲から
+        let all = famous + minor
+        plan.decoys = all.shuffled() + HitList.weightedShuffle(HitList.filtered(genre: .all, years: nil, playableOnly: false), genre: .all)
+            .prefix(200).map { h in Candidate(id: "hit-" + h.key, title: h.t, artist: h.artist, year: h.year, hit: h, song: nil) }
+        return plan
     }
 
     private static func usableCount(_ p: QuizPlan, fame: Fame) -> Int {
@@ -368,7 +429,7 @@ enum SongProvider {
     /// 出題する曲を再生できる形にする。ヒット曲は、照合済みの原曲 ID で Apple から最新の情報を取る
     static func resolve(_ c: Candidate, settings: QuizSettings) async -> Song? {
         if let s = c.song { return s }
-        guard let id = c.hit?.id, let t = await TrackLookup.shared.track(id) else { return nil }
+        guard let id = c.hit?.id ?? c.trackId, let t = await TrackLookup.shared.track(id) else { return nil }
         // Apple Music で配信されていない（購入のみの）曲は Apple Music モードでは再生できない
         if settings.source == .appleMusic, t.isStreamable == false { return nil }
         return makeSong(t, needPreview: settings.source == .preview, overrideYear: c.year)

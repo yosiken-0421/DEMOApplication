@@ -392,6 +392,8 @@ struct QuizSettings {
     var rank: RankLimit = .all
     /// アーティストで選ぶ（空 = すべて）
     var artists: Set<String> = []
+    /// 検索欄で選んだテーマ・作品（nil = ふつうのモード）
+    var search: SearchTarget? = nil
 
     var filter: SongFilter { SongFilter(rank: rank, artists: artists) }
     /// アーティストを選んでいるときはジャンルで絞らない

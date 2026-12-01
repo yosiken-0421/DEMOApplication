@@ -8,6 +8,10 @@ struct HomeView: View {
     @State private var stage: LifeStage = .teen
     @State private var logoBounce = false
     @State private var showArtistPicker = false
+    @State private var query = ""
+    @State private var picked: SearchTarget? = nil
+    @State private var soundQuiz = false
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         ZStack {
@@ -15,6 +19,8 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     header
+                    searchCard
+                    soundCard
                     card {
                         SectionTitle(text: "どこの曲で遊ぶ？")
                         VStack(spacing: 8) {
@@ -213,9 +219,174 @@ struct HomeView: View {
                     .font(.caption.bold()).foregroundStyle(Theme.pink)
             }
         }
+        .fullScreenCover(isPresented: $soundQuiz) { SoundQuizSetupView() }
         .sheet(isPresented: $showArtistPicker) {
             ArtistPickerView(selected: $settings.artists)
         }
+    }
+
+    // MARK: 検索でイントロドン
+
+    private var searchCard: some View {
+        card {
+            SectionTitle(text: "🔍 題材を検索してイントロドン")
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.white.opacity(0.6))
+                TextField("例：日本ロック、ジャパレゲ、夏うた、鬼滅の刃、あいみょん", text: $query)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($searchFocused)
+                    .submitLabel(.search)
+                    .onSubmit {
+                        if let first = QuizSearch.suggest(query).first { choose(first.target) }
+                    }
+                if !query.isEmpty {
+                    Button { query = ""; picked = nil } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.5))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+
+            if let p = picked {
+                pickedView(p)
+            } else if !query.isEmpty {
+                let hits = QuizSearch.suggest(query)
+                if hits.isEmpty {
+                    Text("「\(query)」に合う題材が見つかりません。下の候補から選ぶか、別の言葉で探してください。")
+                        .font(.caption).foregroundStyle(.white.opacity(0.7))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                VStack(spacing: 6) {
+                    ForEach(hits) { h in
+                        Button { choose(h.target) } label: {
+                            HStack(spacing: 10) {
+                                Text(h.target.emoji).font(.system(size: 20))
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(h.target.title).font(.system(size: 15, weight: .bold, design: .rounded))
+                                    Text(h.target.subtitle).font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.white.opacity(0.4))
+                            }
+                            .padding(.horizontal, 10).padding(.vertical, 8)
+                            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if picked == nil {
+                let artistThemes = ThemeList.all.filter { !$0.isSongTheme }
+                let songThemes = ThemeList.all.filter { $0.isSongTheme }
+                if !artistThemes.isEmpty {
+                    Text("ジャンル・グループの候補").font(.caption.bold()).foregroundStyle(.white.opacity(0.7))
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+                    FlowLayout {
+                        ForEach(artistThemes) { t in
+                            Chip(text: t.n, selected: false) { query = t.n; choose(.theme(t.n)) }
+                        }
+                    }
+                }
+                if !songThemes.isEmpty {
+                    Text("季節・シーンの候補").font(.caption.bold()).foregroundStyle(.white.opacity(0.7))
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+                    FlowLayout {
+                        ForEach(songThemes) { t in
+                            Chip(text: t.n, selected: false) { query = t.n; choose(.theme(t.n)) }
+                        }
+                    }
+                }
+                if ThemeList.all.isEmpty {
+                    Text("題材のデータを準備中です（次のアップデートで入ります）。アーティスト名・アニメやドラマの作品名では検索できます。")
+                        .font(.caption).foregroundStyle(.white.opacity(0.6))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    private func choose(_ t: SearchTarget) {
+        searchFocused = false
+        withAnimation(.spring(response: 0.3)) { picked = t }
+        query = t.title
+    }
+
+    @ViewBuilder
+    private func pickedView(_ t: SearchTarget) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(t.emoji).font(.system(size: 26))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t.title).font(.system(size: 18, weight: .black, design: .rounded)).foregroundStyle(Theme.gold)
+                    Text(t.subtitle).font(.caption).foregroundStyle(.white.opacity(0.75))
+                }
+                Spacer()
+                Button { picked = nil; query = "" } label: {
+                    Text("選び直す").font(.caption.bold()).padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Color.white.opacity(0.12), in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+            if case .theme(let n) = t, let th = ThemeList.byName[n], !th.isSongTheme {
+                Text("例：" + th.artists.prefix(8).joined(separator: "、") + (th.artists.count > 8 ? " ほか" : ""))
+                    .font(.caption).foregroundStyle(.white.opacity(0.7))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Text(t.source).font(.caption2).foregroundStyle(.white.opacity(0.5))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("遊び方・曲の出どころ・問題数・年代は下の設定を使います（年代の曲が足りないときは全年代から）。")
+                .font(.caption2).foregroundStyle(.white.opacity(0.5))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                var s = settings
+                s.birth = nil
+                switch t {
+                case .artist(let k):
+                    s.artists = [k]
+                    s.search = nil
+                default:
+                    s.artists = []
+                    s.genre = .all
+                    s.search = t
+                }
+                launch = s
+                playing = true
+            } label: {
+                Text("▶︎ 「\(t.title)」でイントロドン")
+                    .font(.system(size: 17, weight: .black, design: .rounded))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity).padding(.vertical, 13)
+                    .background(LinearGradient(colors: [Theme.pink, .orange], startPoint: .leading, endPoint: .trailing), in: Capsule())
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+        }
+        .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+
+    // MARK: 効果音イントロドン
+
+    private var soundCard: some View {
+        Button { soundQuiz = true } label: {
+            HStack(spacing: 12) {
+                Text("🔔").font(.system(size: 34))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("効果音イントロドン").font(.system(size: 18, weight: .black, design: .rounded))
+                    Text("救急車・踏切・電子レンジ・学校のチャイム…身近な音を当てよう").font(.caption).foregroundStyle(.white.opacity(0.7))
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.white.opacity(0.5))
+            }
+            .padding(16)
+            .background(LinearGradient(colors: [Theme.cyan.opacity(0.25), Theme.pink.opacity(0.25)], startPoint: .leading, endPoint: .trailing),
+                        in: RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.15), lineWidth: 1))
+            .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: 今の年齢でイントロドン
@@ -342,7 +513,7 @@ struct HomeView: View {
     }
 
     private var startButton: some View {
-        Button { launch = settings; launch.birth = nil; playing = true } label: {
+        Button { launch = settings; launch.birth = nil; launch.search = nil; playing = true } label: {
             Text("スタート！")
                 .font(.system(size: 24, weight: .black, design: .rounded))
                 .frame(maxWidth: .infinity)
