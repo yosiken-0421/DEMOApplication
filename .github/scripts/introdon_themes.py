@@ -57,7 +57,7 @@ def wiki(params):
 
 
 def itunes(params):
-    return get(ITUNES + "?" + urllib.parse.urlencode(params), "itunes", 3.2)
+    return get(ITUNES + "?" + urllib.parse.urlencode(params), "itunes", 3.0)
 
 
 def nfkc(s):
@@ -212,6 +212,15 @@ def artist_name(title):
 SONG_ARTIST = re.compile(r"(?:は|、)\s*([^、。]{1,40}?)(?:の|による)(?:\d+(?:枚|作)目の)?(?:メジャー|インディーズ)?(?:\d+(?:st|nd|rd|th))?\s*(?:楽曲|シングル|曲|配信限定シングル|両A面シングル)")
 
 
+DESCRIPTOR = re.compile(r"^.*(?:バンド|グループ|ユニット|歌手|シンガーソングライター|シンガー|ラッパー|デュオ|トリオ|DJ|音楽家|ミュージシャン|アーティスト|声優|アイドル|タレント|俳優|女優|作曲家|プロデューサー)\s*[・･]?\s*")
+
+
+def clean_artist(a):
+    a = a.strip("「」『』 ")
+    b = DESCRIPTOR.sub("", a)
+    return (b or a).strip("・ ")
+
+
 def song_title_artist(page, intro):
     m = re.search(r"\(([^()]+?)の(?:曲|楽曲|シングル)\)$", page)
     title = page_base(page)
@@ -219,7 +228,7 @@ def song_title_artist(page, intro):
         return title, m.group(1)
     m = SONG_ARTIST.search(intro[:300])
     if m:
-        return title, m.group(1).strip("「」『』 ")
+        return title, clean_artist(m.group(1))
     return None
 
 
@@ -268,6 +277,10 @@ def build_song_theme(th, hits_by_title):
         print(f"   Category:{c} → {len(got)} 件", flush=True)
         pages += [p for p in got if p not in pages]
     pages = [p for p in pages if not re.search(r"一覧|アルバム", p)]
+    # 記事の長い順（有名さの目安）
+    lens = page_lengths(pages)
+    pages.sort(key=lambda p: -lens.get(p, 0))
+    pages = pages[:th.get("max_songs", 120) * 2]
     intros = extracts_intro(pages)
     songs, artists = [], []
     for p in pages:
