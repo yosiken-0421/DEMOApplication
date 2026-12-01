@@ -1,0 +1,45 @@
+name: イントロどんぴしゃ テーマの収集
+
+# 「日本ロック」「ジャパレゲ」などのテーマの歌手・曲を日本語版 Wikipedia のカテゴリと iTunes Search API から集めて
+# apps/IntroDon/Resources/themes.json を作ります。
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "調査用：カテゴリを探す言葉を;区切りで（書き込みはしない）"
+        type: string
+        default: ""
+      only:
+        description: "このテーマだけ作り直す（;区切り。空なら全部）"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: introdon-themes
+  cancel-in-progress: false
+
+jobs:
+  themes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: テーマを集める
+        env:
+          PROBE: ${{ inputs.probe }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$PROBE" ]; then python3 .github/scripts/introdon_themes.py --probe "$PROBE"; exit 0; fi
+          if [ -n "$ONLY" ]; then python3 .github/scripts/introdon_themes.py --only "$ONLY"; else python3 .github/scripts/introdon_themes.py; fi
+      - name: コミット
+        if: ${{ inputs.probe == '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/IntroDon/Resources/themes.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "イントロどんぴしゃ: テーマの曲リストを更新 [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
