@@ -240,33 +240,44 @@ def build_artist_theme(th, hits_by_artist):
         pages += [p for p in got if p not in pages]
     pages = [p for p in pages if not re.search(r"一覧|ディスコグラフィ|の作品$|^List", p)]
     lens = page_lengths(pages)
-    names = [(artist_name(p), lens.get(p, 0)) for p in pages]
+    names = [(artist_name(p), lens.get(p, 0), p) for p in pages]
     # ヒット曲リストにある歌手を先に、あとは記事の長い順（有名さの目安）
     names.sort(key=lambda x: (0 if primary(x[0]) in hits_by_artist else 1, -x[1]))
+    cands = names[:th.get("max_artists", 60) * 2]
+    intros = extracts_intro([p for _, _, p in cands])
     artists, songs = [], []
-    for name, _ in names:
+    for name, _, page in cands:
         if len(artists) >= th.get("max_artists", 60):
             break
-        hs = hits_by_artist.get(primary(name), [])
-        tracks = [{"t": h["t"], "a": h.get("aa") or h["a"], "id": h["id"], "y": h["y"] or h.get("ry") or 0,
-                   "ms": h.get("ms") or 0, "ag": h.get("ag") or "", "r": h.get("r") or 0} for h in hs if h.get("id")]
+        lead = intros.get(page, "").split("。")[0]
+        japanese = "日本" in lead or th.get("foreign_ok", False)
+        # 同じ名前の別の歌手と取り違えないように：外国の歌手はアメリカのストアで探し、ヒット曲リスト（日本のランキング）は使わない
+        hs = hits_by_artist.get(primary(name), []) if japanese else [h for h in hits_by_artist.get(primary(name), []) if h.get("w") == 1]
+        seen_ids = set()
+        tracks = []
+        for h in hs:
+            if h["id"] in seen_ids:
+                continue
+            seen_ids.add(h["id"])
+            tracks.append({"t": h["t"], "a": h.get("aa") or h["a"], "id": h["id"], "y": h["y"] or h.get("ry") or 0,
+                           "ms": h.get("ms") or 0, "ag": h.get("ag") or "", "r": h.get("r") or 0})
         need = th.get("per_artist", 6)
         if len(tracks) < need:
-            more = artist_songs(name, need + 4, th.get("western", False))
-            ids = {x["id"] for x in tracks}
+            more = artist_songs(name, need + 4, th.get("western", False) or not japanese)
             core = {norm(re.split(r"[(（\-〜~]", nfkc(x["t"]))[0]) for x in tracks}
             for x in more:
                 k = norm(re.split(r"[(（\-〜~]", nfkc(x["t"]))[0])
-                if x["id"] not in ids and k not in core:
+                if x["id"] not in seen_ids and k not in core:
                     tracks.append(x)
                     core.add(k)
+                    seen_ids.add(x["id"])
                 if len(tracks) >= need:
                     break
         if not tracks:
             continue
         artists.append(name)
         songs += tracks[:max(need, len([t for t in tracks if t.get("r")]))]
-        print(f"   {name}: {len(tracks)} 曲", flush=True)
+        print(f"   {name}{'' if japanese else '（海外）'}: {len(tracks)} 曲", flush=True)
     return artists, songs
 
 
@@ -299,6 +310,8 @@ def build_song_theme(th, hits_by_title):
             tr = find_song(title, artist)
         if not tr:
             print(f"   ✗ {title} / {artist}", flush=True)
+            continue
+        if any(x["id"] == tr["id"] for x in songs):
             continue
         songs.append(tr)
         if artist not in artists:
@@ -335,7 +348,7 @@ def main():
             continue
         a = h.get("a") or h.get("aa") or ""
         hits_by_artist.setdefault(primary(a), []).append(h)
-        if h.get("aa"):
+        if h.get("aa") and primary(h["aa"]) != primary(a):
             hits_by_artist.setdefault(primary(h["aa"]), []).append(h)
         t = norm(re.split(r"[(（〜~]| -|/", nfkc(h["t"]))[0])
         hits_by_title[(t, primary(a))] = h

@@ -435,7 +435,8 @@
   ],
   "depth": 0,
   "max_artists": 50,
-  "per_artist": 5
+  "per_artist": 5,
+  "foreign_ok": true
  },
  {
   "n": "ボカロ曲",
