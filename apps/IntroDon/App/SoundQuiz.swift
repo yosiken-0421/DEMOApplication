@@ -30,7 +30,7 @@ final class SoundLibrary: ObservableObject {
     @Published private(set) var customs: [SoundItem] = []
     @Published var disabled: Set<String> = []
 
-    static var customDir: URL {
+    nonisolated static var customDir: URL {
         let d = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("CustomSounds", isDirectory: true)
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
