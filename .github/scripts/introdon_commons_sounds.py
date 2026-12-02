@@ -107,9 +107,21 @@ def build():
             continue
         with tempfile.TemporaryDirectory() as d:
             src = os.path.join(d, "src" + os.path.splitext(i["url"])[1])
-            req = urllib.request.Request(i["url"], headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r, open(src, "wb") as f:
-                f.write(r.read())
+            data = None
+            for attempt in range(6):
+                time.sleep(3 if attempt == 0 else 20 * attempt)
+                try:
+                    req = urllib.request.Request(i["url"], headers={"User-Agent": UA})
+                    with urllib.request.urlopen(req, timeout=60) as r:
+                        data = r.read()
+                    break
+                except Exception as e:
+                    print("  retry download", it["id"], e)
+            if data is None:
+                print("✗ ダウンロードできない:", it["file"])
+                continue
+            with open(src, "wb") as f:
+                f.write(data)
             out = os.path.join(ROOT, "Sounds", it["id"] + ".m4a")
             start = it.get("start", 0)
             mx = it.get("max", 10)
