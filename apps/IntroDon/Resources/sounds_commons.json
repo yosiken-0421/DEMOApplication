@@ -1,0 +1,674 @@
+[
+ {
+  "id": "c_jiho",
+  "name": "時報（NHK）",
+  "reading": "じほう",
+  "hint": "NHKの時報の録音",
+  "replaces": "jiho",
+  "sec": 6.0,
+  "credit": {
+   "author": "あっつぁん",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Time_Signal.ogg",
+   "file": "File:Time Signal.ogg"
+  }
+ },
+ {
+  "id": "c_doorbell",
+  "name": "玄関のチャイム（ピンポーン）",
+  "reading": "げんかんのチャイム",
+  "hint": "電子式ドアチャイムの録音",
+  "replaces": "doorbell",
+  "sec": 6.0,
+  "credit": {
+   "author": "drb400atx",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Electronic_doorbell.ogg",
+   "file": "File:Electronic doorbell.ogg"
+  }
+ },
+ {
+  "id": "c_shishiodoshi",
+  "name": "ししおどし（カコーン）",
+  "reading": "ししおどし",
+  "hint": "京都・詩仙堂のししおどしの録音",
+  "replaces": "shishiodoshi",
+  "sec": 10.0,
+  "credit": {
+   "author": "Fg2",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Shishiodoshi-LS100103.ogg",
+   "file": "File:Shishiodoshi-LS100103.ogg"
+  }
+ },
+ {
+  "id": "c_ishiyakiimo",
+  "name": "石焼き芋の売り声",
+  "reading": "いしやきいものうりごえ",
+  "hint": "「いしや〜きいも〜」",
+  "replaces": null,
+  "sec": 10.0,
+  "credit": {
+   "author": "Nesnad",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ishiyakiimo-traditionaljapanesesong.ogg",
+   "file": "File:Ishiyakiimo-traditionaljapanesesong.ogg"
+  }
+ },
+ {
+  "id": "c_minmin",
+  "name": "ミンミンゼミ",
+  "reading": "ミンミンゼミ",
+  "hint": "ミーンミンミン",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "Σ64",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hyalessa_maculaticollis_v01.ogg",
+   "file": "File:Hyalessa maculaticollis v01.ogg"
+  }
+ },
+ {
+  "id": "c_tsukutsuku",
+  "name": "ツクツクボウシ",
+  "reading": "ツクツクボウシ",
+  "hint": "夏の終わりのセミ",
+  "replaces": null,
+  "sec": 10.0,
+  "credit": {
+   "author": "Σ64",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Meimuna_opalifera_v01.ogg",
+   "file": "File:Meimuna opalifera v01.ogg"
+  }
+ },
+ {
+  "id": "c_higurashi",
+  "name": "ヒグラシ（カナカナ）",
+  "reading": "ヒグラシ",
+  "hint": "夕方に鳴くセミ",
+  "replaces": null,
+  "sec": 9.0,
+  "credit": {
+   "author": "Σ64",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg",
+   "file": "File:Tanna japonensis v01.ogg"
+  }
+ },
+ {
+  "id": "c_uguisu",
+  "name": "ウグイス（ホーホケキョ）",
+  "reading": "ウグイス",
+  "hint": "春を知らせる鳥",
+  "replaces": null,
+  "sec": 10.0,
+  "credit": {
+   "author": "Fg2",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:SND_4458a.ogg",
+   "file": "File:SND 4458a.ogg"
+  }
+ },
+ {
+  "id": "c_toden",
+  "name": "路面電車の発車ベル（チンチン）",
+  "reading": "ろめんでんしゃのはっしゃベル",
+  "hint": "都電荒川線の発車の合図",
+  "replaces": null,
+  "sec": 2.2,
+  "credit": {
+   "author": "Chihayasassas",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Toden_Arakawa_Line-bell.ogg",
+   "file": "File:Toden Arakawa Line-bell.ogg"
+  }
+ },
+ {
+  "id": "c_traindoor",
+  "name": "電車のドアチャイム",
+  "reading": "でんしゃのドアチャイム",
+  "hint": "JR東日本の電車のドアが閉まる合図",
+  "replaces": null,
+  "sec": 2.4,
+  "credit": {
+   "author": "e3uematsu",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jre-moha205-3117-doorchime.ogg",
+   "file": "File:Jre-moha205-3117-doorchime.ogg"
+  }
+ },
+ {
+  "id": "c_railjoint",
+  "name": "電車のジョイント音（ガタンゴトン）",
+  "reading": "でんしゃのジョイントおん",
+  "hint": "レールのつなぎ目を通る音（小田急ロマンスカー）",
+  "replaces": "train",
+  "sec": 8.0,
+  "credit": {
+   "author": "Cassiopeia sweet",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Rail_Joint_sound_OER_MSE.ogg",
+   "file": "File:Rail Joint sound OER MSE.ogg"
+  }
+ },
+ {
+  "id": "c_emergency",
+  "name": "緊急警報放送の信号音",
+  "reading": "きんきゅうけいほうほうそうのしんごうおん",
+  "hint": "テレビ・ラジオの緊急警報放送で流れる音",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "郵政省昭和60年告示第405号",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Wakeup_sound_of_the_Emergency_Warning_System_in_Japan.oga",
+   "file": "File:Wakeup sound of the Emergency Warning System in Japan.oga"
+  }
+ },
+ {
+  "id": "c_bousai",
+  "name": "防災無線の夕方のチャイム",
+  "reading": "ぼうさいむせんのゆうがたのチャイム",
+  "hint": "子どもに帰宅を知らせる市の放送（千葉県船橋市）",
+  "replaces": null,
+  "sec": 12.0,
+  "credit": {
+   "author": "船橋市",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Melody_chime_of_Funabashi_city_at_1630.opus",
+   "file": "File:Melody chime of Funabashi city at 1630.opus"
+  }
+ },
+ {
+  "id": "c_musicsiren",
+  "name": "夕方5時のミュージックサイレン（家路）",
+  "reading": "ゆうがたごじのミュージックサイレン",
+  "hint": "岡山県庁のミュージックサイレン。曲はドヴォルザーク「家路」",
+  "replaces": null,
+  "sec": 12.0,
+  "credit": {
+   "author": "Takayann",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%E5%B2%A1%E5%B1%B1%E7%9C%8C%E5%BA%81%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF%E3%82%B5%E3%82%A4%E3%83%AC%E3%83%B3_%E5%8D%88%E5%BE%8C%EF%BC%95%E6%99%82%E3%80%8C%E5%AE%B6%E8%B7%AF%E3%80%8D.ogg",
+   "file": "File:岡山県庁ミュージックサイレン 午後５時「家路」.ogg"
+  }
+ },
+ {
+  "id": "c_wadaiko",
+  "name": "和太鼓",
+  "reading": "わだいこ",
+  "hint": "ドン、ドン",
+  "replaces": null,
+  "sec": 3.4,
+  "credit": {
+   "author": "和太鼓奏者 大橋亮介のレッスン",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%E5%92%8C%E5%A4%AA%E9%BC%93%E3%81%AE%E9%9F%B3%E3%82%AA%E3%83%BC%E3%83%87%E3%82%A3%E3%82%AA.ogg",
+   "file": "File:和太鼓の音オーディオ.ogg"
+  }
+ },
+ {
+  "id": "c_uguisubari",
+  "name": "うぐいす張りの廊下",
+  "reading": "うぐいすばりのろうか",
+  "hint": "京都・大覚寺の歩くと鳴る床",
+  "replaces": null,
+  "sec": 10.0,
+  "credit": {
+   "author": "コンピュータが読み取れる情報は提供されていませんが、Fg2だと推定されます（著作権の主張に基づく）",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Kyoto_Daikakuji_Nightingale_Floor_SDR008.ogg",
+   "file": "File:Kyoto Daikakuji Nightingale Floor SDR008.ogg"
+  }
+ },
+ {
+  "id": "c_sl",
+  "name": "SL（蒸気機関車）の汽笛",
+  "reading": "エスエルのきてき",
+  "hint": "D51 498の汽笛",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "SL Story's",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:D51498.kiteki.2014.ogg",
+   "file": "File:D51498.kiteki.2014.ogg"
+  }
+ },
+ {
+  "id": "c_dialup",
+  "name": "ダイヤルアップ接続の音",
+  "reading": "ダイヤルアップせつぞくのおと",
+  "hint": "昔のインターネットのつながる音",
+  "replaces": null,
+  "sec": 9.5,
+  "credit": {
+   "author": "PDSounds: http://www.pdsounds.org/sounds/dial_up_connection",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dial_up_connection_(short).oga",
+   "file": "File:Dial up connection (short).oga"
+  }
+ },
+ {
+  "id": "c_typewriter",
+  "name": "タイプライター",
+  "reading": "タイプライター",
+  "hint": "カタカタ、チーン",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "Work With Sounds / Konrad Gutkowski",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:WWS_Typewriter.ogg",
+   "file": "File:WWS Typewriter.ogg"
+  }
+ },
+ {
+  "id": "c_keyboard",
+  "name": "パソコンのキーボードを打つ音",
+  "reading": "キーボードをうつおと",
+  "hint": "カタカタカタ",
+  "replaces": null,
+  "sec": 7.0,
+  "credit": {
+   "author": "Raymangold22",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Typing_-_Model_M_1986.ogg",
+   "file": "File:Typing - Model M 1986.ogg"
+  }
+ },
+ {
+  "id": "c_register",
+  "name": "レジスター（チーン）",
+  "reading": "レジスター",
+  "hint": "お店のレジ",
+  "replaces": null,
+  "sec": 2.1,
+  "credit": {
+   "author": "Me",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Cash_register.ogg",
+   "file": "File:Cash register.ogg"
+  }
+ },
+ {
+  "id": "c_shutter",
+  "name": "カメラのシャッター",
+  "reading": "カメラのシャッター",
+  "hint": "カシャッ",
+  "replaces": null,
+  "sec": 3.4,
+  "credit": {
+   "author": "Francois C",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Canon_T50_shutter_noise.ogg",
+   "file": "File:Canon T50 shutter noise.ogg"
+  }
+ },
+ {
+  "id": "c_can",
+  "name": "缶ジュースを開ける音",
+  "reading": "かんジュースをあけるおと",
+  "hint": "プシュッ",
+  "replaces": null,
+  "sec": 1.0,
+  "credit": {
+   "author": "Staile",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Audio_recording_opening_soda_beverage_can.ogg",
+   "file": "File:Audio recording opening soda beverage can.ogg"
+  }
+ },
+ {
+  "id": "c_kettle",
+  "name": "やかんの笛（ピー）",
+  "reading": "やかんのふえ",
+  "hint": "お湯がわいた合図",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "Secretlondon",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kettle_whistle.ogg",
+   "file": "File:Kettle whistle.ogg"
+  }
+ },
+ {
+  "id": "c_toilet",
+  "name": "トイレを流す音",
+  "reading": "トイレをながすおと",
+  "hint": "ジャー",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "cori",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Toilet_flush2.ogg",
+   "file": "File:Toilet flush2.ogg"
+  }
+ },
+ {
+  "id": "c_washing",
+  "name": "洗濯機",
+  "reading": "せんたくき",
+  "hint": "ゴウンゴウン",
+  "replaces": null,
+  "sec": 7.9,
+  "credit": {
+   "author": "chocoholic",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Washing_machine.ogg",
+   "file": "File:Washing machine.ogg"
+  }
+ },
+ {
+  "id": "c_alarmbell",
+  "name": "目覚まし時計（ジリリリ）",
+  "reading": "めざましどけい、ジリリリ",
+  "hint": "ベルの目覚まし時計",
+  "replaces": null,
+  "sec": 7.0,
+  "credit": {
+   "author": "Mathieu Kappler",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Alarm_clock_-_01.ogg",
+   "file": "File:Alarm clock - 01.ogg"
+  }
+ },
+ {
+  "id": "c_bicycle",
+  "name": "自転車のベル",
+  "reading": "じてんしゃのベル",
+  "hint": "チリンチリン",
+  "replaces": null,
+  "sec": 1.5,
+  "credit": {
+   "author": "Soundscape_Leuphana",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav",
+   "file": "File:Bicycle-bell-1.wav"
+  }
+ },
+ {
+  "id": "c_whistle",
+  "name": "審判の笛（ホイッスル）",
+  "reading": "しんぱんのふえ",
+  "hint": "ピーッ",
+  "replaces": null,
+  "sec": 3.3,
+  "credit": {
+   "author": "SpliceSound",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:218318_splicesound_referee-whistle-blow-gymnasium.wav",
+   "file": "File:218318 splicesound referee-whistle-blow-gymnasium.wav"
+  }
+ },
+ {
+  "id": "c_applause",
+  "name": "拍手",
+  "reading": "はくしゅ",
+  "hint": "パチパチパチ",
+  "replaces": "applause",
+  "sec": 8.0,
+  "credit": {
+   "author": "thore",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Applause_i.ogg",
+   "file": "File:Applause i.ogg"
+  }
+ },
+ {
+  "id": "c_rain",
+  "name": "雨の音",
+  "reading": "あめのおと",
+  "hint": "窓に当たる雨",
+  "replaces": null,
+  "sec": 9.0,
+  "credit": {
+   "author": "cori",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg",
+   "file": "File:Rain against the window.ogg"
+  }
+ },
+ {
+  "id": "c_thunder",
+  "name": "雷",
+  "reading": "かみなり",
+  "hint": "ゴロゴロ、ドーン",
+  "replaces": null,
+  "sec": 10.0,
+  "credit": {
+   "author": "Jud McCranie",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Thunder_crack_2B.ogg",
+   "file": "File:Thunder crack 2B.ogg"
+  }
+ },
+ {
+  "id": "c_fireworks",
+  "name": "花火",
+  "reading": "はなび",
+  "hint": "ドーン、パラパラ",
+  "replaces": null,
+  "sec": 10.0,
+  "credit": {
+   "author": "ezwa",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Fireworks_in_distance_1.ogg",
+   "file": "File:Fireworks in distance 1.ogg"
+  }
+ },
+ {
+  "id": "c_dog",
+  "name": "犬の鳴き声",
+  "reading": "いぬのなきごえ",
+  "hint": "ワンワン",
+  "replaces": null,
+  "sec": 2.6,
+  "credit": {
+   "author": "Amada44",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg",
+   "file": "File:Barking of a dog.ogg"
+  }
+ },
+ {
+  "id": "c_cat",
+  "name": "猫の鳴き声",
+  "reading": "ねこのなきごえ",
+  "hint": "ニャー",
+  "replaces": null,
+  "sec": 5.0,
+  "credit": {
+   "author": "Heismark",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga",
+   "file": "File:Meow of a pleading cat.oga"
+  }
+ },
+ {
+  "id": "c_rooster",
+  "name": "ニワトリ（コケコッコー）",
+  "reading": "ニワトリ",
+  "hint": "朝を知らせる声",
+  "replaces": null,
+  "sec": 6.0,
+  "credit": {
+   "author": "alys",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg",
+   "file": "File:Medium rooster crowing.ogg"
+  }
+ },
+ {
+  "id": "c_cow",
+  "name": "牛（モー）",
+  "reading": "うし",
+  "hint": "モー",
+  "replaces": null,
+  "sec": 3.6,
+  "credit": {
+   "author": "MichaeltheFox8621",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Single_Cow_Moo.ogg",
+   "file": "File:Single Cow Moo.ogg"
+  }
+ },
+ {
+  "id": "c_sheep",
+  "name": "羊（メェー）",
+  "reading": "ひつじ",
+  "hint": "メェー",
+  "replaces": null,
+  "sec": 6.0,
+  "credit": {
+   "author": "earthcalling",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg",
+   "file": "File:Sheep bleating.ogg"
+  }
+ },
+ {
+  "id": "c_pig",
+  "name": "ブタ（ブーブー）",
+  "reading": "ぶた",
+  "hint": "ブーブー",
+  "replaces": null,
+  "sec": 0.4,
+  "credit": {
+   "author": "Secretlondon",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mudchute_pig_1.ogg",
+   "file": "File:Mudchute pig 1.ogg"
+  }
+ },
+ {
+  "id": "c_horse",
+  "name": "馬のいななき",
+  "reading": "うまのいななき",
+  "hint": "ヒヒーン",
+  "replaces": null,
+  "sec": 2.2,
+  "credit": {
+   "author": "Hü.",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Wiehern.ogg",
+   "file": "File:Wiehern.ogg"
+  }
+ },
+ {
+  "id": "c_crow",
+  "name": "カラス",
+  "reading": "カラス",
+  "hint": "カーカー",
+  "replaces": null,
+  "sec": 7.0,
+  "credit": {
+   "author": "Sander Pieterse",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Corvus_corone_-_Carrion_Crow_XC24828.mp3",
+   "file": "File:Corvus corone - Carrion Crow XC24828.mp3"
+  }
+ },
+ {
+  "id": "c_frog",
+  "name": "カエル",
+  "reading": "カエル",
+  "hint": "ゲコゲコ",
+  "replaces": null,
+  "sec": 4.3,
+  "credit": {
+   "author": "MichaeltheFox8621",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Single_Frog_Croak.oga",
+   "file": "File:Single Frog Croak.oga"
+  }
+ },
+ {
+  "id": "c_elephant",
+  "name": "ゾウ",
+  "reading": "ぞう",
+  "hint": "パオーン",
+  "replaces": null,
+  "sec": 1.3,
+  "credit": {
+   "author": "தகவலுழவன்",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg",
+   "file": "File:Elephant voice - trumpeting.ogg"
+  }
+ },
+ {
+  "id": "c_gull",
+  "name": "カモメ",
+  "reading": "カモメ",
+  "hint": "海の鳥",
+  "replaces": null,
+  "sec": 7.0,
+  "credit": {
+   "author": "avphillips",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Gull_1.ogg",
+   "file": "File:Gull 1.ogg"
+  }
+ },
+ {
+  "id": "c_owl",
+  "name": "フクロウ",
+  "reading": "フクロウ",
+  "hint": "ホーホー",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "Hannu Varkki",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Strix_aluco_-_Tawny_Owl_XC457393.mp3",
+   "file": "File:Strix aluco - Tawny Owl XC457393.mp3"
+  }
+ },
+ {
+  "id": "c_heli",
+  "name": "ヘリコプター",
+  "reading": "ヘリコプター",
+  "hint": "バタバタバタ",
+  "replaces": null,
+  "sec": 8.0,
+  "credit": {
+   "author": "JoBrodie",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chinook_helicopter_flying_over_Greenwich_in_London.ogg",
+   "file": "File:Chinook helicopter flying over Greenwich in London.ogg"
+  }
+ },
+ {
+  "id": "c_motorbike",
+  "name": "バイク",
+  "reading": "バイク",
+  "hint": "ブォーン",
+  "replaces": null,
+  "sec": 6.0,
+  "credit": {
+   "author": "ezwa",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Motorbike_1.ogg",
+   "file": "File:Motorbike 1.ogg"
+  }
+ },
+ {
+  "id": "c_airchime",
+  "name": "飛行機の機内チャイム（ポーン）",
+  "reading": "ひこうきのきないチャイム",
+  "hint": "シートベルトサインの合図",
+  "replaces": null,
+  "sec": 2.1,
+  "credit": {
+   "author": "Sharelk",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Airplane_Chime_Sound_Effect.ogg",
+   "file": "File:Airplane Chime Sound Effect.ogg"
+  }
+ }
+]
