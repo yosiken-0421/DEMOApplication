@@ -118,6 +118,7 @@ def build():
                             "-af", af, "-c:a", "aac", "-b:a", "96k", out], check=True)
             dur = ffprobe_duration(out)
         catalog.append({"id": it["id"], "name": it["name"], "reading": it.get("reading"), "hint": it.get("hint"),
+                        "replaces": it.get("replaces"),
                         "sec": round(dur, 1), "credit": {"author": i.get("artist") or "不明", "license": lic,
                                                           "source": i.get("page"), "file": it["file"]}})
         print(f"✓ {it['id']} {it['name']} {round(dur, 1)}秒 {lic} / {i.get('artist')}")

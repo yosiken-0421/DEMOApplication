@@ -1,1 +1,439 @@
-[]
+[
+ {
+  "id": "c_jiho",
+  "file": "File:Time Signal.ogg",
+  "name": "時報（NHK）",
+  "reading": "じほう",
+  "hint": "NHKの時報の録音",
+  "start": 0,
+  "max": 8,
+  "replaces": "jiho"
+ },
+ {
+  "id": "c_doorbell",
+  "file": "File:Electronic doorbell.ogg",
+  "name": "玄関のチャイム（ピンポーン）",
+  "reading": "げんかんのチャイム",
+  "hint": "電子式ドアチャイムの録音",
+  "start": 0,
+  "max": 6,
+  "replaces": "doorbell"
+ },
+ {
+  "id": "c_shishiodoshi",
+  "file": "File:Shishiodoshi-LS100103.ogg",
+  "name": "ししおどし（カコーン）",
+  "reading": "ししおどし",
+  "hint": "京都・詩仙堂のししおどしの録音",
+  "start": 0,
+  "max": 10,
+  "replaces": "shishiodoshi"
+ },
+ {
+  "id": "c_ishiyakiimo",
+  "file": "File:Ishiyakiimo-traditionaljapanesesong.ogg",
+  "name": "石焼き芋の売り声",
+  "reading": "いしやきいものうりごえ",
+  "hint": "「いしや〜きいも〜」",
+  "start": 0,
+  "max": 10
+ },
+ {
+  "id": "c_minmin",
+  "file": "File:Hyalessa maculaticollis v01.ogg",
+  "name": "ミンミンゼミ",
+  "reading": "ミンミンゼミ",
+  "hint": "ミーンミンミン",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_tsukutsuku",
+  "file": "File:Meimuna opalifera v01.ogg",
+  "name": "ツクツクボウシ",
+  "reading": "ツクツクボウシ",
+  "hint": "夏の終わりのセミ",
+  "start": 0,
+  "max": 10
+ },
+ {
+  "id": "c_higurashi",
+  "file": "File:Tanna japonensis v01.ogg",
+  "name": "ヒグラシ（カナカナ）",
+  "reading": "ヒグラシ",
+  "hint": "夕方に鳴くセミ",
+  "start": 0,
+  "max": 9
+ },
+ {
+  "id": "c_uguisu",
+  "file": "File:SND 4458a.ogg",
+  "name": "ウグイス（ホーホケキョ）",
+  "reading": "ウグイス",
+  "hint": "春を知らせる鳥",
+  "start": 0,
+  "max": 10
+ },
+ {
+  "id": "c_toden",
+  "file": "File:Toden Arakawa Line-bell.ogg",
+  "name": "路面電車の発車ベル（チンチン）",
+  "reading": "ろめんでんしゃのはっしゃベル",
+  "hint": "都電荒川線の発車の合図",
+  "start": 0,
+  "max": 6
+ },
+ {
+  "id": "c_traindoor",
+  "file": "File:Jre-moha205-3117-doorchime.ogg",
+  "name": "電車のドアチャイム",
+  "reading": "でんしゃのドアチャイム",
+  "hint": "JR東日本の電車のドアが閉まる合図",
+  "start": 0,
+  "max": 7
+ },
+ {
+  "id": "c_railjoint",
+  "file": "File:Rail Joint sound OER MSE.ogg",
+  "name": "電車のジョイント音（ガタンゴトン）",
+  "reading": "でんしゃのジョイントおん",
+  "hint": "レールのつなぎ目を通る音（小田急ロマンスカー）",
+  "start": 0,
+  "max": 8,
+  "replaces": "train"
+ },
+ {
+  "id": "c_emergency",
+  "file": "File:Wakeup sound of the Emergency Warning System in Japan.oga",
+  "name": "緊急警報放送の信号音",
+  "reading": "きんきゅうけいほうほうそうのしんごうおん",
+  "hint": "テレビ・ラジオの緊急警報放送で流れる音",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_bousai",
+  "file": "File:Melody chime of Funabashi city at 1630.opus",
+  "name": "防災無線の夕方のチャイム",
+  "reading": "ぼうさいむせんのゆうがたのチャイム",
+  "hint": "子どもに帰宅を知らせる市の放送（千葉県船橋市）",
+  "start": 0,
+  "max": 12
+ },
+ {
+  "id": "c_musicsiren",
+  "file": "File:岡山県庁ミュージックサイレン 午後５時「家路」.ogg",
+  "name": "夕方5時のミュージックサイレン（家路）",
+  "reading": "ゆうがたごじのミュージックサイレン",
+  "hint": "岡山県庁のミュージックサイレン。曲はドヴォルザーク「家路」",
+  "start": 0,
+  "max": 12
+ },
+ {
+  "id": "c_wadaiko",
+  "file": "File:和太鼓の音オーディオ.ogg",
+  "name": "和太鼓",
+  "reading": "わだいこ",
+  "hint": "ドン、ドン",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_uguisubari",
+  "file": "File:Kyoto Daikakuji Nightingale Floor SDR008.ogg",
+  "name": "うぐいす張りの廊下",
+  "reading": "うぐいすばりのろうか",
+  "hint": "京都・大覚寺の歩くと鳴る床",
+  "start": 0,
+  "max": 10
+ },
+ {
+  "id": "c_sl",
+  "file": "File:D51498.kiteki.2014.ogg",
+  "name": "SL（蒸気機関車）の汽笛",
+  "reading": "エスエルのきてき",
+  "hint": "D51 498の汽笛",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_dialup",
+  "file": "File:Dial up connection (short).oga",
+  "name": "ダイヤルアップ接続の音",
+  "reading": "ダイヤルアップせつぞくのおと",
+  "hint": "昔のインターネットのつながる音",
+  "start": 0,
+  "max": 10
+ },
+ {
+  "id": "c_typewriter",
+  "file": "File:WWS Typewriter.ogg",
+  "name": "タイプライター",
+  "reading": "タイプライター",
+  "hint": "カタカタ、チーン",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_keyboard",
+  "file": "File:Typing - Model M 1986.ogg",
+  "name": "パソコンのキーボードを打つ音",
+  "reading": "キーボードをうつおと",
+  "hint": "カタカタカタ",
+  "start": 0,
+  "max": 7
+ },
+ {
+  "id": "c_register",
+  "file": "File:Cash register.ogg",
+  "name": "レジスター（チーン）",
+  "reading": "レジスター",
+  "hint": "お店のレジ",
+  "start": 0,
+  "max": 5
+ },
+ {
+  "id": "c_shutter",
+  "file": "File:Canon T50 shutter noise.ogg",
+  "name": "カメラのシャッター",
+  "reading": "カメラのシャッター",
+  "hint": "カシャッ",
+  "start": 0,
+  "max": 5
+ },
+ {
+  "id": "c_can",
+  "file": "File:Audio recording opening soda beverage can.ogg",
+  "name": "缶ジュースを開ける音",
+  "reading": "かんジュースをあけるおと",
+  "hint": "プシュッ",
+  "start": 0,
+  "max": 4
+ },
+ {
+  "id": "c_kettle",
+  "file": "File:Kettle whistle.ogg",
+  "name": "やかんの笛（ピー）",
+  "reading": "やかんのふえ",
+  "hint": "お湯がわいた合図",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_toilet",
+  "file": "File:Toilet flush2.ogg",
+  "name": "トイレを流す音",
+  "reading": "トイレをながすおと",
+  "hint": "ジャー",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_washing",
+  "file": "File:Washing machine.ogg",
+  "name": "洗濯機",
+  "reading": "せんたくき",
+  "hint": "ゴウンゴウン",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_alarmbell",
+  "file": "File:Alarm clock - 01.ogg",
+  "name": "目覚まし時計（ジリリリ）",
+  "reading": "めざましどけい、ジリリリ",
+  "hint": "ベルの目覚まし時計",
+  "start": 0,
+  "max": 7
+ },
+ {
+  "id": "c_bicycle",
+  "file": "File:Bicycle-bell-1.wav",
+  "name": "自転車のベル",
+  "reading": "じてんしゃのベル",
+  "hint": "チリンチリン",
+  "start": 0,
+  "max": 6
+ },
+ {
+  "id": "c_whistle",
+  "file": "File:218318 splicesound referee-whistle-blow-gymnasium.wav",
+  "name": "審判の笛（ホイッスル）",
+  "reading": "しんぱんのふえ",
+  "hint": "ピーッ",
+  "start": 0,
+  "max": 6
+ },
+ {
+  "id": "c_applause",
+  "file": "File:Applause i.ogg",
+  "name": "拍手",
+  "reading": "はくしゅ",
+  "hint": "パチパチパチ",
+  "start": 0,
+  "max": 8,
+  "replaces": "applause"
+ },
+ {
+  "id": "c_rain",
+  "file": "File:Rain against the window.ogg",
+  "name": "雨の音",
+  "reading": "あめのおと",
+  "hint": "窓に当たる雨",
+  "start": 0,
+  "max": 9
+ },
+ {
+  "id": "c_thunder",
+  "file": "File:Thunder crack 2B.ogg",
+  "name": "雷",
+  "reading": "かみなり",
+  "hint": "ゴロゴロ、ドーン",
+  "start": 0,
+  "max": 10
+ },
+ {
+  "id": "c_fireworks",
+  "file": "File:Fireworks in distance 1.ogg",
+  "name": "花火",
+  "reading": "はなび",
+  "hint": "ドーン、パラパラ",
+  "start": 0,
+  "max": 10
+ },
+ {
+  "id": "c_dog",
+  "file": "File:Barking of a dog.ogg",
+  "name": "犬の鳴き声",
+  "reading": "いぬのなきごえ",
+  "hint": "ワンワン",
+  "start": 0,
+  "max": 6
+ },
+ {
+  "id": "c_cat",
+  "file": "File:Meow of a pleading cat.oga",
+  "name": "猫の鳴き声",
+  "reading": "ねこのなきごえ",
+  "hint": "ニャー",
+  "start": 0,
+  "max": 5
+ },
+ {
+  "id": "c_rooster",
+  "file": "File:Medium rooster crowing.ogg",
+  "name": "ニワトリ（コケコッコー）",
+  "reading": "ニワトリ",
+  "hint": "朝を知らせる声",
+  "start": 0,
+  "max": 6
+ },
+ {
+  "id": "c_cow",
+  "file": "File:Single Cow Moo.ogg",
+  "name": "牛（モー）",
+  "reading": "うし",
+  "hint": "モー",
+  "start": 0,
+  "max": 5
+ },
+ {
+  "id": "c_sheep",
+  "file": "File:Sheep bleating.ogg",
+  "name": "羊（メェー）",
+  "reading": "ひつじ",
+  "hint": "メェー",
+  "start": 0,
+  "max": 6
+ },
+ {
+  "id": "c_pig",
+  "file": "File:Mudchute pig 1.ogg",
+  "name": "ブタ（ブーブー）",
+  "reading": "ぶた",
+  "hint": "ブーブー",
+  "start": 0,
+  "max": 4
+ },
+ {
+  "id": "c_horse",
+  "file": "File:Wiehern.ogg",
+  "name": "馬のいななき",
+  "reading": "うまのいななき",
+  "hint": "ヒヒーン",
+  "start": 0,
+  "max": 4
+ },
+ {
+  "id": "c_crow",
+  "file": "File:Corvus corone - Carrion Crow XC24828.mp3",
+  "name": "カラス",
+  "reading": "カラス",
+  "hint": "カーカー",
+  "start": 0,
+  "max": 7
+ },
+ {
+  "id": "c_frog",
+  "file": "File:Single Frog Croak.oga",
+  "name": "カエル",
+  "reading": "カエル",
+  "hint": "ゲコゲコ",
+  "start": 0,
+  "max": 5
+ },
+ {
+  "id": "c_elephant",
+  "file": "File:Elephant voice - trumpeting.ogg",
+  "name": "ゾウ",
+  "reading": "ぞう",
+  "hint": "パオーン",
+  "start": 0,
+  "max": 5
+ },
+ {
+  "id": "c_gull",
+  "file": "File:Gull 1.ogg",
+  "name": "カモメ",
+  "reading": "カモメ",
+  "hint": "海の鳥",
+  "start": 0,
+  "max": 7
+ },
+ {
+  "id": "c_owl",
+  "file": "File:Strix aluco - Tawny Owl XC457393.mp3",
+  "name": "フクロウ",
+  "reading": "フクロウ",
+  "hint": "ホーホー",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_heli",
+  "file": "File:Chinook helicopter flying over Greenwich in London.ogg",
+  "name": "ヘリコプター",
+  "reading": "ヘリコプター",
+  "hint": "バタバタバタ",
+  "start": 0,
+  "max": 8
+ },
+ {
+  "id": "c_motorbike",
+  "file": "File:Motorbike 1.ogg",
+  "name": "バイク",
+  "reading": "バイク",
+  "hint": "ブォーン",
+  "start": 0,
+  "max": 6
+ },
+ {
+  "id": "c_airchime",
+  "file": "File:Airplane Chime Sound Effect.ogg",
+  "name": "飛行機の機内チャイム（ポーン）",
+  "reading": "ひこうきのきないチャイム",
+  "hint": "シートベルトサインの合図",
+  "start": 0,
+  "max": 4
+ }
+]
