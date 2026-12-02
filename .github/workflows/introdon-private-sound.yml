@@ -62,6 +62,16 @@ jobs:
           ax[0].plot(t, y, lw=0.3); ax[0].set_xlim(0, t[-1]); ax[0].set_xticks(np.arange(0, t[-1], 1))
           ax[1].specgram(y, NFFT=2048, Fs=sr, noverlap=1024, cmap="magma"); ax[1].set_ylim(0, 6000); ax[1].set_xticks(np.arange(0, t[-1], 1))
           plt.tight_layout(); plt.savefig(os.path.join(os.environ["RUNNER_TEMP"], "wave.png"), dpi=70)
+          # 0.25秒ごとの音量と主な周波数（ログで確認する用）
+          hop = sr // 4
+          for i in range(0, len(y) - hop, hop):
+              seg = y[i:i + hop]
+              rms = float(np.sqrt(np.mean(seg ** 2)))
+              spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
+              f = np.fft.rfftfreq(len(seg), 1 / sr)
+              top = f[np.argsort(spec)[-3:][::-1]]
+              flat = float(np.exp(np.mean(np.log(spec + 1e-9))) / (np.mean(spec) + 1e-9))
+              print(f"T {i / sr:5.2f}s rms={rms:.3f} peaks={','.join(str(int(x)) for x in top)} flat={flat:.2f}")
           EOF
       - uses: actions/upload-artifact@v4
         with:
