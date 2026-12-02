@@ -73,6 +73,17 @@ jobs:
           echo "APP_BUILD=$BUILD" >> "$GITHUB_ENV"
           echo "バージョン $VERSION（ビルド $BUILD）"
 
+      - name: 自分用の効果音（リポジトリには入れない・GitHub Secrets から）
+        env:
+          S_TIRORI: ${{ secrets.INTRODON_SOUND_TIRORI }}
+          S_FAMIMA: ${{ secrets.INTRODON_SOUND_FAMIMA }}
+        run: |
+          n=0
+          if [ -n "$S_TIRORI" ]; then echo "$S_TIRORI" | base64 -d > apps/IntroDon/Resources/Sounds/p_tirori.m4a; n=$((n+1)); fi
+          if [ -n "$S_FAMIMA" ]; then echo "$S_FAMIMA" | base64 -d > apps/IntroDon/Resources/Sounds/p_famima.m4a; n=$((n+1)); fi
+          echo "自分用の効果音: $n 個"
+          if [ "$n" -gt 0 ]; then echo "PRIVATE_SOUNDS=1" >> "$GITHUB_ENV"; fi
+
       - name: Xcode プロジェクトを生成
         id: generate
         working-directory: apps/IntroDon
@@ -216,6 +227,8 @@ jobs:
           cp "$IPA" "$RUNNER_TEMP/out/IntroDon-$APP_VERSION-$APP_BUILD.ipa"
 
       - name: Artifact 保存
+        # 自分用の効果音を入れたときは、公開リポジトリから IPA を取り出せないように保存しない
+        if: ${{ env.PRIVATE_SOUNDS != '1' }}
         uses: actions/upload-artifact@v4
         with:
           name: IntroDon-iOS-${{ env.APP_VERSION }}-${{ env.APP_BUILD }}

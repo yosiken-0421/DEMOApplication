@@ -71,6 +71,14 @@ final class SoundLibrary: ObservableObject {
                           author: $0.credit?.author, license: $0.credit?.license, source: $0.credit?.source)
             }
         }
+        // 自分用の効果音（ビルドのときだけ GitHub Secrets から入れる。公開リポジトリには置かない）
+        let privates: [(String, String, String, String)] = [
+            ("p_tirori", "マクドナルドのポテトが揚がった音（ティロリ）", "マクドナルドのポテトがあがったおと", "マクドナルド公式「ティロリサウンド」"),
+            ("p_famima", "ファミリーマートの入店音", "ファミリーマートのにゅうてんおん", "パナソニックのメロディーサイン「大盛況」"),
+        ]
+        for (id, name, reading, hint) in privates where Bundle.main.url(forResource: id, withExtension: "m4a") != nil {
+            builtIn.insert(SoundItem(id: id, name: name, reading: reading, hint: hint, file: id + ".m4a"), at: 0)
+        }
         if let data = try? Data(contentsOf: Self.customIndex),
            let list = try? JSONDecoder().decode([SoundItem].self, from: data) {
             customs = list.filter { FileManager.default.fileExists(atPath: Self.customDir.appendingPathComponent($0.file).path) }

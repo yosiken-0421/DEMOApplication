@@ -24,3 +24,6 @@ apps/IntroDon/*.xcodeproj/
 apps/IntroDon/App/Info.plist
 __pycache__/
 *.pyc
+
+# イントロどんぴしゃ: 自分用の効果音（GitHub Secrets からビルド時だけ入れる）
+apps/IntroDon/Resources/Sounds/p_*.m4a
