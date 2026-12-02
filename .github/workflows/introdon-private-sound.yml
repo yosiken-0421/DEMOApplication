@@ -1,0 +1,90 @@
+name: イントロどんぴしゃ 自分用の効果音を取り込む
+
+# 自分で使うだけの効果音（マクドナルド公式のティロリ音など）を取り込みます。
+# 公開リポジトリなので、音は暗号化して apps/IntroDon/PrivateSounds/<id>.m4a.enc に置きます。
+# 鍵はリポジトリの Secrets（ASC_KEY_P8）から作るので、Secrets を持つこのリポジトリのビルドでしか元に戻せません。
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "動画・音のURL（公式の配布ページ）"
+        type: string
+        required: true
+      id:
+        description: "音のID（p_tirori / p_famima）"
+        type: string
+        default: "p_tirori"
+      start:
+        description: "切り出しの開始秒"
+        type: string
+        default: "0"
+      length:
+        description: "切り出す長さ（秒）"
+        type: string
+        default: "8"
+      save:
+        description: "保存する（オフ＝波形の画像だけ作って確認）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 道具
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python3 -m pip install -q --break-system-packages yt-dlp matplotlib numpy
+      - name: 取ってくる
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/s"
+          yt-dlp -q --no-playlist -f "bestaudio/best" -o "$RUNNER_TEMP/s/src.%(ext)s" "$URL"
+          ls -la "$RUNNER_TEMP/s"
+          SRC=$(ls "$RUNNER_TEMP"/s/src.* | head -1)
+          ffmpeg -loglevel error -y -i "$SRC" -vn -ac 1 -ar 44100 "$RUNNER_TEMP/s/full.wav"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "$RUNNER_TEMP/s/full.wav"
+      - name: 波形の画像（確認用。音そのものは保存しない）
+        run: |
+          python3 - <<'EOF'
+          import os, wave, numpy as np, matplotlib
+          matplotlib.use("Agg"); import matplotlib.pyplot as plt
+          p = os.path.join(os.environ["RUNNER_TEMP"], "s", "full.wav")
+          w = wave.open(p); sr = w.getframerate(); y = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
+          fig, ax = plt.subplots(2, 1, figsize=(16, 7))
+          t = np.arange(len(y)) / sr
+          ax[0].plot(t, y, lw=0.3); ax[0].set_xlim(0, t[-1]); ax[0].set_xticks(np.arange(0, t[-1], 1))
+          ax[1].specgram(y, NFFT=2048, Fs=sr, noverlap=1024, cmap="magma"); ax[1].set_ylim(0, 6000); ax[1].set_xticks(np.arange(0, t[-1], 1))
+          plt.tight_layout(); plt.savefig(os.path.join(os.environ["RUNNER_TEMP"], "wave.png"), dpi=70)
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave-${{ inputs.id }}
+          path: ${{ runner.temp }}/wave.png
+          retention-days: 3
+      - name: 切り出して暗号化して保存
+        if: ${{ inputs.save }}
+        env:
+          KEYSRC: ${{ secrets.ASC_KEY_P8 }}
+          ID: ${{ inputs.id }}
+          START: ${{ inputs.start }}
+          LEN: ${{ inputs.length }}
+        run: |
+          case "$ID" in p_tirori|p_famima) ;; *) echo "IDが正しくありません"; exit 1;; esac
+          ffmpeg -loglevel error -y -ss "$START" -t "$LEN" -i "$RUNNER_TEMP/s/full.wav" \
+            -af "afade=t=in:d=0.05,afade=t=out:st=$(python3 -c "print(max(0.1, float('$LEN') - 0.4))"):d=0.4,loudnorm=I=-16:TP=-1.5" \
+            -c:a aac -b:a 96k "$RUNNER_TEMP/s/$ID.m4a"
+          KEY=$(printf '%s' "$KEYSRC" | openssl dgst -sha256 -hex | awk '{print $2}')
+          mkdir -p apps/IntroDon/PrivateSounds
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass "pass:introdon-$KEY" -in "$RUNNER_TEMP/s/$ID.m4a" -out "apps/IntroDon/PrivateSounds/$ID.m4a.enc"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/IntroDon/PrivateSounds
+          git commit -m "イントロどんぴしゃ: 自分用の効果音 $ID（暗号化）"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done

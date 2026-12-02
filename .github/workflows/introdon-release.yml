@@ -73,14 +73,18 @@ jobs:
           echo "APP_BUILD=$BUILD" >> "$GITHUB_ENV"
           echo "バージョン $VERSION（ビルド $BUILD）"
 
-      - name: 自分用の効果音（リポジトリには入れない・GitHub Secrets から）
+      - name: 自分用の効果音（暗号化して置いてあるものを、ビルドのときだけ元に戻す）
         env:
-          S_TIRORI: ${{ secrets.INTRODON_SOUND_TIRORI }}
-          S_FAMIMA: ${{ secrets.INTRODON_SOUND_FAMIMA }}
+          KEYSRC: ${{ secrets.ASC_KEY_P8 }}
         run: |
           n=0
-          if [ -n "$S_TIRORI" ]; then echo "$S_TIRORI" | base64 -d > apps/IntroDon/Resources/Sounds/p_tirori.m4a; n=$((n+1)); fi
-          if [ -n "$S_FAMIMA" ]; then echo "$S_FAMIMA" | base64 -d > apps/IntroDon/Resources/Sounds/p_famima.m4a; n=$((n+1)); fi
+          KEY=$(printf '%s' "$KEYSRC" | openssl dgst -sha256 -hex | awk '{print $2}')
+          for f in apps/IntroDon/PrivateSounds/*.m4a.enc; do
+            [ -e "$f" ] || continue
+            id=$(basename "$f" .m4a.enc)
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass "pass:introdon-$KEY" -in "$f" -out "apps/IntroDon/Resources/Sounds/$id.m4a"
+            n=$((n+1))
+          done
           echo "自分用の効果音: $n 個"
           if [ "$n" -gt 0 ]; then echo "PRIVATE_SOUNDS=1" >> "$GITHUB_ENV"; fi
 
