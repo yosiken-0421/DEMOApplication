@@ -62,6 +62,7 @@ hits.json の全曲を iTunes Search API と照合し、原曲の trackId（`id`
   2. ウィキメディア・コモンズの自由ライセンス（CC0・CC BY・CC BY-SA・パブリックドメイン）の録音48個：GitHub Actions「イントロどんぴしゃ 効果音の収集（コモンズ）」（`.github/workflows/introdon-commons-sounds.yml`、一覧は `.github/scripts/introdon_commons_sounds_def.json`）で取ってきて、最大12秒に切り、音量をそろえて `Resources/Sounds/c_*.m4a`、作者・ライセンス・出典は `Resources/sounds_commons.json`。NHKの時報、玄関チャイム、ししおどし、石焼き芋の売り声、セミ（ミンミン・ツクツクボウシ・ヒグラシ）、ウグイス、都電の発車ベル、電車のドアチャイム、緊急警報放送、防災無線の夕方チャイム、ミュージックサイレン（家路）、和太鼓、うぐいす張り、SLの汽笛、ダイヤルアップ、タイプライター、レジ、シャッター、缶を開ける音、やかん、トイレ、洗濯機、動物の鳴き声など。同じ音の合成音は録音に置きかえる（`replaces`）
 - CC BY・CC BY-SA の条件どおり、答えの画面とクレジット一覧に作者・ライセンス・出典を表示
 - お店の音（ファミマの入店音＝パナソニックのチャイムの曲など）は持ち主がいるので収録していない。マクドナルドの「ティロリ」音は公式が YouTube・TikTok で配布しているので、利用者が公式の動画を保存して「写真の動画から」で取り込めるようにした（動画から音だけを m4a に取り出し、その iPhone の中だけで使う）
+- 自分用の効果音（公開しない）：GitHub Actions「イントロどんぴしゃ 自分用の効果音を取り込む」（`.github/workflows/introdon-private-sound.yml`）で公式の配布URLから音を取り、切り出して暗号化した `PrivateSounds/<id>.m4a.enc` だけをリポジトリに置く。鍵は Secrets から作るので、このリポジトリのビルドでだけ元に戻して組み込む（そのビルドは IPA を Artifact に保存しない）。いまは p_tirori（マクドナルド公式ティロリサウンド、TikTok @mcdonaldsjapan の公式動画から8秒）
 - 「自分の効果音を追加」：ファイルアプリの音・動画、写真アプリの動画から。答えの名前を付けて追加
 - 出題する音はタップでオン・オフ、すべてオン／オフ
 
