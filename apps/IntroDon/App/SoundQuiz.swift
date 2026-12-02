@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import UniformTypeIdentifiers
+import PhotosUI
 
 // MARK: - 効果音イントロドン
 // 収録の効果音は、このアプリ用にコードで合成した音（tools/make_sounds.py）。録音や他人の素材は使っていないので無料・規約の心配なし。
@@ -13,6 +14,15 @@ struct SoundItem: Identifiable, Hashable, Codable {
     var hint: String?
     var file: String          // 収録の音は "<id>.m4a"、自分の音は Documents/CustomSounds の中のファイル名
     var custom: Bool = false
+    /// 録音の出典（ウィキメディア・コモンズ）：作者・ライセンス・ページ
+    var author: String? = nil
+    var license: String? = nil
+    var source: String? = nil
+
+    var creditLine: String? {
+        guard let license else { return nil }
+        return "録音：\(author ?? "不明")（\(license)）ウィキメディア・コモンズ"
+    }
 
     var url: URL? {
         if custom { return SoundLibrary.customDir.appendingPathComponent(file) }
@@ -39,12 +49,27 @@ final class SoundLibrary: ObservableObject {
     private static let disabledKey = "introdon.sound.disabled"
 
     private struct Entry: Decodable { let id: String; let name: String; let reading: String?; let hint: String? }
+    private struct CommonsEntry: Decodable {
+        struct Credit: Decodable { let author: String?; let license: String?; let source: String? }
+        let id: String; let name: String; let reading: String?; let hint: String?; let replaces: String?; let credit: Credit?
+    }
 
     init() {
         if let url = Bundle.main.url(forResource: "sounds", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let list = try? JSONDecoder().decode([Entry].self, from: data) {
             builtIn = list.map { SoundItem(id: $0.id, name: $0.name, reading: $0.reading, hint: $0.hint, file: $0.id + ".m4a") }
+        }
+        // ウィキメディア・コモンズの録音（同じ音の合成音は録音に置きかえる）
+        if let url = Bundle.main.url(forResource: "sounds_commons", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let list = try? JSONDecoder().decode([CommonsEntry].self, from: data) {
+            let replaced = Set(list.compactMap(\.replaces))
+            builtIn.removeAll { replaced.contains($0.id) }
+            builtIn += list.map {
+                SoundItem(id: $0.id, name: $0.name, reading: $0.reading, hint: $0.hint, file: $0.id + ".m4a",
+                          author: $0.credit?.author, license: $0.credit?.license, source: $0.credit?.source)
+            }
         }
         if let data = try? Data(contentsOf: Self.customIndex),
            let list = try? JSONDecoder().decode([SoundItem].self, from: data) {
@@ -61,16 +86,42 @@ final class SoundLibrary: ObservableObject {
         UserDefaults.standard.set(Array(disabled), forKey: Self.disabledKey)
     }
 
-    /// ファイルアプリなどから選んだ音をコピーして追加
-    func addCustom(from src: URL, name: String) throws {
+    /// ファイルアプリ・写真から選んだ音（動画なら音だけ取り出す）を追加
+    func addCustom(from src: URL, name: String) async throws {
         let scoped = src.startAccessingSecurityScopedResource()
         defer { if scoped { src.stopAccessingSecurityScopedResource() } }
         let id = "custom-" + UUID().uuidString
-        let ext = src.pathExtension.isEmpty ? "m4a" : src.pathExtension
-        let file = id + "." + ext
-        try FileManager.default.copyItem(at: src, to: Self.customDir.appendingPathComponent(file))
+        let isVideo = (UTType(filenameExtension: src.pathExtension)?.conforms(to: .movie)) ?? false
+        let file: String
+        if isVideo {
+            file = id + ".m4a"
+            try await Self.extractAudio(from: src, to: Self.customDir.appendingPathComponent(file))
+        } else {
+            let ext = src.pathExtension.isEmpty ? "m4a" : src.pathExtension
+            file = id + "." + ext
+            try FileManager.default.copyItem(at: src, to: Self.customDir.appendingPathComponent(file))
+        }
         customs.append(SoundItem(id: id, name: name, reading: nil, hint: "自分で追加した音", file: file, custom: true))
         saveCustoms()
+    }
+
+    /// 動画から音だけを m4a に書き出す
+    nonisolated static func extractAudio(from src: URL, to dst: URL) async throws {
+        let asset = AVURLAsset(url: src)
+        guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
+            throw NSError(domain: "IntroDon", code: 1, userInfo: [NSLocalizedDescriptionKey: "この動画から音を取り出せません"])
+        }
+        export.outputURL = dst
+        export.outputFileType = .m4a
+        await export.export()
+        if export.status != .completed {
+            throw export.error ?? NSError(domain: "IntroDon", code: 2, userInfo: [NSLocalizedDescriptionKey: "音を取り出せませんでした"])
+        }
+    }
+
+    func setAll(_ on: Bool) {
+        disabled = on ? [] : Set(all.map(\.id))
+        UserDefaults.standard.set(Array(disabled), forKey: Self.disabledKey)
     }
 
     func removeCustom(_ item: SoundItem) {
@@ -192,6 +243,8 @@ struct SoundQuizSetupView: View {
     @State private var newName = ""
     @State private var askName = false
     @State private var message: String?
+    @State private var photoItem: PhotosPickerItem?
+    @State private var showCredits = false
 
     var body: some View {
         NavigationStack {
@@ -232,7 +285,12 @@ struct SoundQuizSetupView: View {
                             }
                         }
                         box {
-                            SectionTitle(text: "出題する音（タップでオン・オフ）")
+                            SectionTitle(text: "出題する音（タップでオン・オフ）・\(lib.all.count)個")
+                            HStack {
+                                Button("すべてオン") { lib.setAll(true) }
+                                Button("すべてオフ") { lib.setAll(false) }
+                            }
+                            .font(.caption.bold()).foregroundStyle(Theme.cyan)
                             ForEach(lib.all) { s in
                                 HStack {
                                     Button { lib.toggle(s) } label: {
@@ -256,21 +314,51 @@ struct SoundQuizSetupView: View {
                         }
                         box {
                             SectionTitle(text: "自分の効果音を追加")
-                            Text("自分で録った音や、自分で手に入れた音（ファイルアプリに保存した mp3・m4a・wav など）を追加できます。追加した音はこの iPhone の中だけで使います。")
+                            Text("自分で録った音や、自分で手に入れた音（ファイルアプリの mp3・m4a・wav、写真アプリやファイルアプリの動画）を追加できます。動画は音だけを取り出します。追加した音はこの iPhone の中だけで使います。")
                                 .font(.caption).foregroundStyle(.white.opacity(0.7))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Button { importing = true } label: {
-                                Label("音のファイルを選ぶ", systemImage: "plus.circle.fill")
-                                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                                    .frame(maxWidth: .infinity).padding(.vertical, 10)
-                                    .background(Color.white.opacity(0.12), in: Capsule())
+                            Text("🍟 マクドナルドのポテトの「ティロリ」音は、マクドナルド公式が YouTube・TikTok で「ダウンロードしてぜひご活用ください」と配布しています。公式 TikTok（@mcdonaldsjapan）の動画を保存して、ここの「写真の動画から」で追加できます。")
+                                .font(.caption).foregroundStyle(Theme.gold.opacity(0.9))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            HStack(spacing: 8) {
+                                Button { importing = true } label: {
+                                    Label("ファイルから", systemImage: "folder.fill")
+                                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                                        .frame(maxWidth: .infinity).padding(.vertical, 10)
+                                        .background(Color.white.opacity(0.12), in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                                PhotosPicker(selection: $photoItem, matching: .videos) {
+                                    Label("写真の動画から", systemImage: "video.fill")
+                                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                                        .frame(maxWidth: .infinity).padding(.vertical, 10)
+                                        .background(Color.white.opacity(0.12), in: Capsule())
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                             if let message { Text(message).font(.caption).foregroundStyle(Theme.gold) }
                         }
-                        Text("収録の音は、すべてこのアプリのためにプログラムで合成した音です（録音・他の素材は使っていません）。メロディは作曲から長い年月がたち著作権の切れた「ウェストミンスターの鐘」「蛍の光（スコットランド民謡）」だけを使っています。")
-                            .font(.caption2).foregroundStyle(.white.opacity(0.5))
-                            .padding(.horizontal, 4)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("収録の音は2種類です。①このアプリのためにプログラムで合成した音（メロディは著作権の切れた「ウェストミンスターの鐘」「蛍の光」だけ）②ウィキメディア・コモンズで自由に使えるライセンス（CC0・CC BY・CC BY-SA・パブリックドメイン）で公開されている録音（音の長さを短くし、音量をそろえています）。")
+                                .font(.caption2).foregroundStyle(.white.opacity(0.5))
+                            Button { showCredits.toggle() } label: {
+                                Text(showCredits ? "録音のクレジットを閉じる" : "録音のクレジット（作者・ライセンス）を見る")
+                                    .font(.caption.bold()).foregroundStyle(Theme.cyan)
+                            }
+                            .buttonStyle(.plain)
+                            if showCredits {
+                                ForEach(lib.builtIn.filter { $0.license != nil }) { s in
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(s.name).font(.caption2.bold())
+                                        Text("\(s.author ?? "不明")／\(s.license ?? "")").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                                        if let src = s.source, let u = URL(string: src) {
+                                            Link(src.removingPercentEncoding ?? src, destination: u).font(.caption2).lineLimit(1)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 4)
                     }
                     .padding(16)
                 }
@@ -280,11 +368,24 @@ struct SoundQuizSetupView: View {
                     Button("閉じる") { dismiss() }.foregroundStyle(.white)
                 }
             }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.audio], allowsMultipleSelection: false) { result in
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.audio, .movie], allowsMultipleSelection: false) { result in
                 if case .success(let urls) = result, let u = urls.first {
                     pendingURL = u
                     newName = u.deletingPathExtension().lastPathComponent
                     askName = true
+                }
+            }
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let movie = try? await item.loadTransferable(type: MovieFile.self) {
+                        pendingURL = movie.url
+                        newName = ""
+                        askName = true
+                    } else {
+                        message = "動画を読み込めませんでした"
+                    }
+                    photoItem = nil
                 }
             }
             .alert("この音の答え（名前）", isPresented: $askName) {
@@ -292,11 +393,13 @@ struct SoundQuizSetupView: View {
                 Button("追加") {
                     guard let u = pendingURL else { return }
                     let name = newName.trimmingCharacters(in: .whitespaces)
-                    do {
-                        try lib.addCustom(from: u, name: name.isEmpty ? u.lastPathComponent : name)
-                        message = "「\(name)」を追加しました"
-                    } catch {
-                        message = "追加できませんでした：\(error.localizedDescription)"
+                    Task {
+                        do {
+                            try await lib.addCustom(from: u, name: name.isEmpty ? u.lastPathComponent : name)
+                            message = "「\(name)」を追加しました"
+                        } catch {
+                            message = "追加できませんでした：\(error.localizedDescription)"
+                        }
                     }
                 }
                 Button("やめる", role: .cancel) {}
@@ -383,6 +486,7 @@ struct SoundQuizView: View {
                                 .font(.system(size: 18, weight: .black, design: .rounded)).foregroundStyle(Theme.gold)
                                 .multilineTextAlignment(.center)
                             if let h = q.answer.hint { Text(h).font(.caption).foregroundStyle(.white.opacity(0.7)) }
+                            if let c = q.answer.creditLine { Text(c).font(.caption2).foregroundStyle(.white.opacity(0.45)) }
                             HStack(spacing: 12) {
                                 Button { model.play() } label: {
                                     Label("もう一度聴く", systemImage: "speaker.wave.2.fill")
@@ -458,5 +562,19 @@ struct SoundQuizView: View {
         }
         .foregroundStyle(.white)
         .padding(.top, 30)
+    }
+}
+
+/// 写真アプリの動画を一時ファイルとして受け取る
+struct MovieFile: Transferable {
+    let url: URL
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(contentType: .movie) { movie in
+            SentTransferredFile(movie.url)
+        } importing: { received in
+            let dst = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + received.file.pathExtension)
+            try FileManager.default.copyItem(at: received.file, to: dst)
+            return Self(url: dst)
+        }
     }
 }
