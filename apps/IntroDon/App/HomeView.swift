@@ -162,6 +162,7 @@ struct HomeView: View {
                         .background(Theme.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
                     }
                     startButton
+                    cooldownRow
                     notes
                 }
                 .padding(.horizontal, 16)
@@ -526,6 +527,35 @@ struct HomeView: View {
         .buttonStyle(.plain)
         .disabled(!genreAvailable(settings.genre))
         .opacity(genreAvailable(settings.genre) ? 1 : 0.4)
+    }
+
+    @State private var cooldownCount = RecentSongs.cooldownCount
+    @State private var confirmReset = false
+
+    private var cooldownRow: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text("🔁")
+            VStack(alignment: .leading, spacing: 2) {
+                Text("出た曲は、その日から3日間は出しません（いま \(cooldownCount) 曲）")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                Text("選択肢に出た曲もなるべく3日間は使いません。TOP10だけ など曲が少ないときは、古く出た曲から使います。")
+                    .font(.caption2).foregroundStyle(.white.opacity(0.6))
+            }
+            Spacer(minLength: 0)
+            Button("リセット") { confirmReset = true }
+                .font(.caption.bold()).foregroundStyle(Theme.cyan)
+        }
+        .foregroundStyle(.white)
+        .padding(10)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+        .onAppear { cooldownCount = RecentSongs.cooldownCount }
+        .onChange(of: playing) { _, _ in cooldownCount = RecentSongs.cooldownCount }
+        .confirmationDialog("出た曲の記録を消しますか？", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("記録を消す", role: .destructive) { RecentSongs.reset(); cooldownCount = 0 }
+            Button("やめる", role: .cancel) {}
+        } message: {
+            Text("消すと、最近出た曲もまた出るようになります。")
+        }
     }
 
     private var notes: some View {

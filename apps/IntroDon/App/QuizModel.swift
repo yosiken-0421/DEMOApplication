@@ -192,14 +192,15 @@ final class QuizModel: ObservableObject {
     }
 
     private static func makeQueue(plan: QuizPlan, fame: Fame) -> [Candidate] {
-        // 最近のゲームで出た曲は後回し（古く出た曲ほど先に戻ってくる）
-        let recent = RecentSongs.load()
-        let order = Dictionary(recent.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+        // 出たことのない曲 → 4日以上前に出た曲（古い順）→ 3日以内に出た曲（曲が足りないときだけ使われる）
+        let played = RecentSongs.played()
         func sorted(_ list: [Candidate]) -> [Candidate] {
-            let fresh = list.filter { order[RecentSongs.key($0)] == nil }
-            let old = list.filter { order[RecentSongs.key($0)] != nil }
-                .sorted { order[RecentSongs.key($0)]! < order[RecentSongs.key($1)]! }
-            return fresh + old
+            var fresh: [Candidate] = [], old: [(Candidate, Int)] = [], cooling: [(Candidate, Int)] = []
+            for c in list {
+                guard let d = played[RecentSongs.key(c)] else { fresh.append(c); continue }
+                if RecentSongs.isCoolingDown(day: d) { cooling.append((c, d)) } else { old.append((c, d)) }
+            }
+            return fresh + old.sorted { $0.1 < $1.1 }.map(\.0) + cooling.sorted { $0.1 < $1.1 }.map(\.0)
         }
         let f = sorted(plan.famous), m = sorted(plan.minor)
         switch fame {
@@ -350,25 +351,39 @@ final class QuizModel: ObservableObject {
         let answerCore = TextMatch.core(answer.title)
         var picked: [Candidate] = []
 
-        func fill(from pool: [Candidate], allowRecent: Bool) {
+        // 選択肢も日をまたいで記録し、3日以内に答え・選択肢に出た曲はなるべく使わない
+        let playedDays = RecentSongs.played()
+        let choiceDays = RecentSongs.choiceDays()
+        func freshness(_ c: Candidate) -> Int {
+            // 0 = 出たことがない、1 = 4日以上前、2 = 3日以内に選択肢、3 = 3日以内に答え
+            let k = RecentSongs.key(c)
+            if RecentSongs.isCoolingDown(day: playedDays[k]) { return 3 }
+            if RecentSongs.isCoolingDown(day: choiceDays[k]) { return 2 }
+            if playedDays[k] != nil || choiceDays[k] != nil { return 1 }
+            return 0
+        }
+        func fill(from pool: [Candidate], maxLevel: Int) {
             for c in pool.shuffled() where picked.count < 3 {
                 let core = TextMatch.core(c.title)
                 guard c.id != answer.id, core != answerCore, !c.artist.isEmpty,
                       !usedAnswerIDs.contains(c.id), !usedAnswerTitles.contains(core),
-                      allowRecent || !recentChoiceIDs.contains(c.id),
+                      !recentChoiceIDs.contains(c.id) || maxLevel >= 3,
+                      freshness(c) <= maxLevel,
                       !picked.contains(where: { TextMatch.core($0.title) == core }) else { continue }
                 picked.append(c)
             }
         }
-        fill(from: samePool, allowRecent: false)
-        fill(from: otherPool, allowRecent: false)
-        fill(from: samePool, allowRecent: true)
-        fill(from: otherPool, allowRecent: true)
-        // アーティストや順位で絞って曲が少ないときは、同じ年代のほかのヒット曲から選択肢を作る
-        fill(from: plan.decoys, allowRecent: true)
+        for level in 0...3 {
+            fill(from: samePool, maxLevel: level)
+            fill(from: otherPool, maxLevel: level)
+            // アーティストや順位で絞って曲が少ないときは、同じ年代のほかのヒット曲から選択肢を作る
+            fill(from: plan.decoys, maxLevel: level)
+            if picked.count >= 3 { break }
+        }
 
         recentChoiceIDs.append(contentsOf: picked.map(\.id))
-        if recentChoiceIDs.count > 30 { recentChoiceIDs.removeFirst(recentChoiceIDs.count - 30) }
+        if recentChoiceIDs.count > 60 { recentChoiceIDs.removeFirst(recentChoiceIDs.count - 60) }
+        RecentSongs.addChoices(picked)
 
         let all = picked.map { Choice(id: $0.id, title: $0.title, artist: $0.artist) }
             + [Choice(id: answer.id, title: answer.title, artist: answer.artist.isEmpty ? song.artist : answer.artist)]
@@ -609,23 +624,77 @@ final class QuizModel: ObservableObject {
 }
 
 /// 最近出題した曲（この iPhone の中だけに保存。古い順）
+/// 出た曲・選択肢の記録（この iPhone に保存）
+/// 出題した曲は、出た日を入れて3日間（その日・翌日・翌々日）は出さない。曲が足りないとき（TOP10だけ など）だけ例外
 enum RecentSongs {
-    private static let storeKey = "introdon.recentSongs"
-    private static let limit = 600
+    static let cooldownDays = 3
+    private static let storeKey = "introdon.playedDays"      // [曲のキー: 出た日（日数）]
+    private static let choiceKey = "introdon.choiceDays"     // [曲のキー: 選択肢に出た日]
+    private static let oldKey = "introdon.recentSongs"       // 前の版の記録（並び順だけ）
+    private static let limit = 4000
 
     static func key(_ c: Candidate) -> String {
         TextMatch.core(c.title) + "|" + TextMatch.primaryArtist(c.artist)
     }
 
-    static func load() -> [String] {
-        UserDefaults.standard.stringArray(forKey: storeKey) ?? []
+    /// 今日の日数（この iPhone の日付で数える）
+    static var today: Int {
+        let d = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let utc = Calendar(identifier: .gregorian)
+        var c = utc
+        c.timeZone = TimeZone(identifier: "UTC")!
+        let date = c.date(from: d) ?? Date()
+        return Int(date.timeIntervalSince1970 / 86400)
+    }
+
+    private static func loadDict(_ k: String) -> [String: Int] {
+        (UserDefaults.standard.dictionary(forKey: k) as? [String: Int]) ?? [:]
+    }
+
+    private static func save(_ d: [String: Int], _ k: String) {
+        var d = d
+        if d.count > limit {
+            // 古いものから消す
+            let keep = d.sorted { $0.value > $1.value }.prefix(limit)
+            d = Dictionary(uniqueKeysWithValues: keep.map { ($0.key, $0.value) })
+        }
+        UserDefaults.standard.set(d, forKey: k)
+    }
+
+    /// 出た日（出たことがなければ nil）。前の版の記録は「ずっと前に出た曲」として扱う
+    static func played() -> [String: Int] {
+        var d = loadDict(storeKey)
+        let old = UserDefaults.standard.stringArray(forKey: oldKey) ?? []
+        for (i, k) in old.enumerated() where d[k] == nil { d[k] = i - old.count - 100_000 }
+        return d
     }
 
     static func add(_ c: Candidate) {
-        let k = key(c)
-        var list = load().filter { $0 != k }
-        list.append(k)
-        if list.count > limit { list.removeFirst(list.count - limit) }
-        UserDefaults.standard.set(list, forKey: storeKey)
+        var d = loadDict(storeKey)
+        d[key(c)] = today
+        save(d, storeKey)
     }
+
+    static func choiceDays() -> [String: Int] { loadDict(choiceKey) }
+
+    static func addChoices(_ cs: [Candidate]) {
+        var d = loadDict(choiceKey)
+        let t = today
+        for c in cs { d[key(c)] = t }
+        save(d, choiceKey)
+    }
+
+    /// 3日以内に出たか
+    static func isCoolingDown(day: Int?) -> Bool {
+        guard let day else { return false }
+        return today - day < cooldownDays
+    }
+
+    static func reset() {
+        UserDefaults.standard.removeObject(forKey: storeKey)
+        UserDefaults.standard.removeObject(forKey: choiceKey)
+        UserDefaults.standard.removeObject(forKey: oldKey)
+    }
+
+    static var cooldownCount: Int { played().values.filter { isCoolingDown(day: $0) }.count }
 }
