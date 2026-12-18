@@ -101,6 +101,8 @@ struct Question: Identifiable {
     let candidate: Candidate
     let song: Song
     let choices: [Choice]
+    /// この曲が前に出た日（出たことがなければ nil）
+    var playedBefore: Int? = nil
 
     var answerTitle: String { candidate.title }
     var answerArtist: String { candidate.artist.isEmpty ? song.artist : candidate.artist }
@@ -197,7 +199,7 @@ final class QuizModel: ObservableObject {
         func sorted(_ list: [Candidate]) -> [Candidate] {
             var fresh: [Candidate] = [], old: [(Candidate, Int)] = [], cooling: [(Candidate, Int)] = []
             for c in list {
-                guard let d = played[RecentSongs.key(c)] else { fresh.append(c); continue }
+                guard let d = RecentSongs.lastPlayed(c, in: played) else { fresh.append(c); continue }
                 if RecentSongs.isCoolingDown(day: d) { cooling.append((c, d)) } else { old.append((c, d)) }
             }
             return fresh + old.sorted { $0.1 < $1.1 }.map(\.0) + cooling.sorted { $0.1 < $1.1 }.map(\.0)
@@ -307,7 +309,7 @@ final class QuizModel: ObservableObject {
             current = q
             numberInStage += 1
             totalAsked += 1
-            RecentSongs.add(q.candidate)
+            RecentSongs.add(q.candidate, trackID: q.song.storeID.flatMap({ Int($0) }))
             phase = .ready
             let qid = q.id
             // 作品名：同梱データ（Wikipedia から集めたもの・アニソンランキングの出典）→ なければその場で調べる
@@ -329,6 +331,7 @@ final class QuizModel: ObservableObject {
     /// 次の問題を作る（ヒット曲は Apple の曲データと照合して、再生できたものだけ出題）
     private func buildQuestion() async -> Question? {
         var tries = 0
+        var deferred = 0
         // 照合済みの曲はまとめて Apple から情報を取っておく（通信1回で最大50曲）
         await TrackLookup.shared.prefetch(queue.prefix(40).compactMap { $0.hit?.id })
         while !queue.isEmpty && tries < 40 {
@@ -336,10 +339,29 @@ final class QuizModel: ObservableObject {
             let titleKey = TextMatch.core(c.title)
             guard !usedAnswerIDs.contains(c.id), !usedAnswerTitles.contains(titleKey) else { continue }
             tries += 1
+            // 3日以内に出た曲は、まだ出ていない曲が残っている間は後ろに回す
+            let played = RecentSongs.played()
+            let before = RecentSongs.lastPlayed(c, in: played)
+            if RecentSongs.isCoolingDown(day: before),
+               queue.contains(where: { !RecentSongs.isCoolingDown(day: RecentSongs.lastPlayed($0, in: played)) && !usedAnswerTitles.contains(TextMatch.core($0.title)) }) {
+                queue.append(c)
+                tries -= 1
+                deferred += 1
+                if deferred > 400 { break }
+                continue
+            }
             guard let song = await SongProvider.resolve(c, settings: settings) else { continue }
+            // Apple の曲番号でも確認（同じ曲が別の書き方で入っている場合）
+            if let sid = song.storeID.flatMap({ Int($0) }), let k = RecentSongs.idKey(sid),
+               RecentSongs.isCoolingDown(day: played[k]), before == nil,
+               queue.contains(where: { RecentSongs.lastPlayed($0, in: played) == nil }) {
+                continue
+            }
             usedAnswerIDs.insert(c.id)
             usedAnswerTitles.insert(titleKey)
-            return Question(candidate: c, song: song, choices: makeChoices(for: c, song: song))
+            var q = Question(candidate: c, song: song, choices: makeChoices(for: c, song: song))
+            q.playedBefore = before ?? song.storeID.flatMap({ Int($0) }).flatMap({ RecentSongs.idKey($0) }).flatMap({ played[$0] })
+            return q
         }
         return nil
     }
@@ -356,10 +378,11 @@ final class QuizModel: ObservableObject {
         let choiceDays = RecentSongs.choiceDays()
         func freshness(_ c: Candidate) -> Int {
             // 0 = 出たことがない、1 = 4日以上前、2 = 3日以内に選択肢、3 = 3日以内に答え
-            let k = RecentSongs.key(c)
-            if RecentSongs.isCoolingDown(day: playedDays[k]) { return 3 }
-            if RecentSongs.isCoolingDown(day: choiceDays[k]) { return 2 }
-            if playedDays[k] != nil || choiceDays[k] != nil { return 1 }
+            let p = RecentSongs.lastPlayed(c, in: playedDays)
+            let ch = RecentSongs.lastPlayed(c, in: choiceDays)
+            if RecentSongs.isCoolingDown(day: p) { return 3 }
+            if RecentSongs.isCoolingDown(day: ch) { return 2 }
+            if p != nil || ch != nil { return 1 }
             return 0
         }
         func fill(from pool: [Candidate], maxLevel: Int) {
@@ -666,13 +689,33 @@ enum RecentSongs {
         var d = loadDict(storeKey)
         let old = UserDefaults.standard.stringArray(forKey: oldKey) ?? []
         for (i, k) in old.enumerated() where d[k] == nil { d[k] = i - old.count - 100_000 }
+        // 前の版の記録（曲名|歌手）からも曲名だけのキーを作る
+        for (k, v) in d where !k.hasPrefix("t:") && !k.hasPrefix("id:") {
+            guard let t = k.split(separator: "|", maxSplits: 1).first.map(String.init), !t.isEmpty else { continue }
+            let tk = "t:" + t
+            d[tk] = max(d[tk] ?? v, v)
+        }
         return d
     }
 
-    static func add(_ c: Candidate) {
+    /// 曲名だけのキー（歌手名の書き方が違っても同じ曲として扱う）と Apple の曲番号のキー
+    static func titleKey(_ c: Candidate) -> String { "t:" + TextMatch.core(c.title) }
+    static func idKey(_ id: Int?) -> String? { id.map { "id:\($0)" } }
+
+    static func add(_ c: Candidate, trackID: Int? = nil) {
         var d = loadDict(storeKey)
-        d[key(c)] = today
+        let t = today
+        d[key(c)] = t
+        d[titleKey(c)] = t
+        if let k = idKey(trackID ?? c.hit?.id ?? c.trackId) { d[k] = t }
         save(d, storeKey)
+    }
+
+    /// 出た日のいちばん新しい日（曲名＋歌手・曲名だけ・Apple の曲番号のどれかが合えば同じ曲）
+    static func lastPlayed(_ c: Candidate, in d: [String: Int]) -> Int? {
+        var keys = [key(c), titleKey(c)]
+        if let k = idKey(c.hit?.id ?? c.trackId) { keys.append(k) }
+        return keys.compactMap { d[$0] }.max()
     }
 
     static func choiceDays() -> [String: Int] { loadDict(choiceKey) }
@@ -680,7 +723,7 @@ enum RecentSongs {
     static func addChoices(_ cs: [Candidate]) {
         var d = loadDict(choiceKey)
         let t = today
-        for c in cs { d[key(c)] = t }
+        for c in cs { d[key(c)] = t; d[titleKey(c)] = t }
         save(d, choiceKey)
     }
 
@@ -696,5 +739,7 @@ enum RecentSongs {
         UserDefaults.standard.removeObject(forKey: oldKey)
     }
 
-    static var cooldownCount: Int { played().values.filter { isCoolingDown(day: $0) }.count }
+    static var cooldownCount: Int {
+        played().filter { $0.key.hasPrefix("t:") && isCoolingDown(day: $0.value) }.count
+    }
 }

@@ -243,6 +243,12 @@ struct QuizView: View {
                 }
                 Spacer(minLength: 0)
             }
+            if let d = q.playedBefore, RecentSongs.isCoolingDown(day: d) {
+                let ago = RecentSongs.today - d
+                Text("🔁 この曲は\(ago == 0 ? "今日" : "\(ago)日前")にも出ました（この条件で出せる曲が足りないため）")
+                    .font(.caption2).foregroundStyle(Theme.gold.opacity(0.9))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if !model.tieUps.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(model.tieUps, id: \.self) { t in
